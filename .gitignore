@@ -1,0 +1,17 @@
+# Dependencies & Build Outputs
+node_modules
+dist
+dist-ssr
+*.local
+
+# Large scratch test audio (keep local only)
+/*.wav
+EX.wav
+AGNI-BASS -13.wav
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+

@@ -1,0 +1,436 @@
+/* ═══════════════════════════════════════════════════════════
+   SoundDesk — Learn Page Styles
+   ═══════════════════════════════════════════════════════════ */
+
+/* --- Learn Hero & Header --- */
+.learn-hero {
+  padding-top: calc(76px + var(--sp-5));
+  padding-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.learn-hero p {
+  margin: var(--sp-2) 0 0;
+  color: var(--text-secondary);
+}
+
+.track-tabs-wrap {
+  display: flex;
+  justify-content: center;
+  margin: var(--sp-4) 0 var(--sp-6);
+}
+
+.track-tabs-wrap .tabs {
+  max-width: 480px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.track-tabs-wrap .tab {
+  text-align: center;
+  padding: 12px 18px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+}
+
+/* --- Progress Meter --- */
+.track-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-4);
+  padding: var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.track-meta__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.125rem;
+  color: var(--text);
+}
+
+.track-meta__stats {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* --- Lesson Cards / Accordions --- */
+.lesson-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.lesson-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  overflow: hidden;
+  transition: border-color var(--transition-med);
+}
+
+.lesson-item:hover {
+  border-color: var(--border-light);
+}
+
+.lesson-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--card);
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  gap: var(--sp-3);
+  transition: background var(--transition-fast);
+}
+
+.lesson-header:hover {
+  background: var(--card-hover);
+}
+
+.lesson-header__left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex: 1;
+}
+
+.lesson-num {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--primary);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: rgba(224, 159, 62, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lesson-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lesson-title {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.lesson-subtitle {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.lesson-header__right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.lesson-time {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.lesson-chevron {
+  font-size: 1.25rem;
+  color: var(--muted);
+  transition: transform var(--transition-med);
+}
+
+.lesson-item.open .lesson-chevron {
+  transform: rotate(180deg);
+}
+
+.lesson-item.open {
+  border-color: var(--primary);
+}
+
+.lesson-content {
+  display: none;
+  padding: var(--sp-4);
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+.lesson-item.open .lesson-content {
+  display: block;
+  animation: fadeIn 0.3s ease both;
+}
+
+.lesson-content h4 {
+  font-size: 1.125rem;
+  color: var(--text);
+  margin: var(--sp-3) 0 var(--sp-1);
+}
+
+.lesson-content h4:first-child {
+  margin-top: 0;
+}
+
+.lesson-content p {
+  margin-bottom: var(--sp-3);
+  max-width: 100%;
+}
+
+.lesson-content ul, .lesson-content ol {
+  margin-bottom: var(--sp-3);
+  padding-left: var(--sp-3);
+}
+
+.lesson-content li {
+  list-style: disc;
+  margin-bottom: 6px;
+}
+
+.lesson-content ol li {
+  list-style: decimal;
+}
+
+/* --- Inline Visuals & Diagrams --- */
+
+/* Frequency Spectrum Chart */
+.freq-chart {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3);
+  margin: var(--sp-3) 0;
+  overflow-x: auto;
+}
+
+.freq-bands {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  min-width: 600px;
+}
+
+.freq-band-col {
+  padding: var(--sp-2);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.03);
+  border-top: 3px solid;
+  text-align: center;
+}
+
+.freq-band-col--sub { border-top-color: #7A688E; }
+.freq-band-col--bass { border-top-color: #4D7EA8; }
+.freq-band-col--lowmid { border-top-color: #36B37E; }
+.freq-band-col--mid { border-top-color: #E09F3E; }
+.freq-band-col--uppermid { border-top-color: #C97A40; }
+.freq-band-col--presence { border-top-color: #DF4B5A; }
+.freq-band-col--brilliance { border-top-color: #5B9EA6; }
+
+.freq-band-name {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--text);
+  text-transform: uppercase;
+}
+
+.freq-band-range {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--muted);
+  margin: 2px 0 6px;
+}
+
+.freq-band-desc {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* Channel Strip Diagram */
+.channel-strip {
+  display: flex;
+  gap: var(--sp-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3);
+  margin: var(--sp-3) 0;
+  overflow-x: auto;
+}
+
+.strip-module {
+  flex: 1;
+  min-width: 110px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-2);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.strip-module__knob {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--border);
+  border: 2px solid var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.625rem;
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+
+.strip-module__name {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.strip-module__desc {
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+/* Signal Flow Path Diagram */
+.flow-diagram-mini {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  overflow-x: auto;
+  padding: var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin: var(--sp-3) 0;
+}
+
+.flow-step-mini {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  text-align: center;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text);
+}
+
+.flow-arrow-mini {
+  color: var(--primary);
+  font-weight: bold;
+}
+
+/* Checklist Cards */
+.checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-3);
+  margin: var(--sp-3) 0;
+}
+
+@media (max-width: 768px) {
+  .checklist-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.checklist-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3);
+}
+
+.checklist-card__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--text);
+  margin-bottom: var(--sp-2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.check-item input[type="checkbox"] {
+  accent-color: var(--accent);
+  margin-top: 3px;
+  cursor: pointer;
+}
+
+/* Troubleshooting Table / Tree */
+.trouble-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--sp-3) 0;
+  font-size: 0.875rem;
+}
+
+.trouble-table th, .trouble-table td {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.trouble-table th {
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.trouble-table tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.trouble-symptom {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--warning);
+}
+

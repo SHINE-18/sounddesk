@@ -1,0 +1,282 @@
+/* ═══════════════════════════════════════════════════════════
+   SoundDesk — Equipment Guide Styles
+   ═══════════════════════════════════════════════════════════ */
+
+/* --- Hero --- */
+.eqp-hero {
+  padding-top: calc(76px + var(--sp-5));
+  padding-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.eqp-hero p {
+  margin: var(--sp-2) 0 0;
+  color: var(--text-secondary);
+}
+
+/* --- Tier Tabs --- */
+.eqp-tabs-wrap {
+  display: flex;
+  justify-content: center;
+  margin: var(--sp-4) 0 var(--sp-6);
+}
+
+.eqp-tabs-wrap .tabs {
+  max-width: 600px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 640px) {
+  .eqp-tabs-wrap .tabs {
+    grid-template-columns: 1fr;
+  }
+}
+
+.eqp-tabs-wrap .tab {
+  text-align: center;
+  padding: 12px 16px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+}
+
+/* --- Tier Panel Header --- */
+.tier-summary-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4);
+  margin-bottom: var(--sp-4);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.tier-summary__title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.tier-summary__price {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* --- Gear Recommendation Cards Grid --- */
+.gear-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+
+@media (max-width: 768px) {
+  .gear-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gear-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  transition: all var(--transition-med);
+}
+
+.gear-card:hover {
+  border-color: var(--border-light);
+  transform: translateY(-2px);
+}
+
+.gear-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.gear-card__cat {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  margin-bottom: 2px;
+}
+
+.gear-card__name {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.gear-card__price {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.gear-card__specs {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.gear-card__why {
+  background: rgba(255, 255, 255, 0.03);
+  border-left: 2px solid var(--accent);
+  padding: 8px 12px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: auto;
+}
+
+.gear-card__why strong {
+  color: var(--text);
+}
+
+/* --- "What Do I Have?" Interactive Diagnostic Quiz --- */
+.quiz-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-5);
+  margin-top: var(--sp-6);
+}
+
+.quiz-question {
+  margin-bottom: var(--sp-3);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.quiz-question:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.quiz-label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--text);
+  margin-bottom: 10px;
+  display: block;
+}
+
+.quiz-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.quiz-option-btn {
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.quiz-option-btn:hover {
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.quiz-option-btn.selected {
+  background: rgba(224, 159, 62, 0.14);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.quiz-result-box {
+  margin-top: var(--sp-4);
+  padding: var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  display: none;
+}
+
+.quiz-result-box.visible {
+  display: block;
+  animation: fadeIn 0.3s ease both;
+}
+
+.quiz-result-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+/* --- Maintenance Section Cards --- */
+.maint-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+
+@media (max-width: 900px) {
+  .maint-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.maint-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-4);
+}
+
+.maint-card__icon {
+  font-size: 1.75rem;
+  margin-bottom: var(--sp-1);
+  display: block;
+}
+
+.maint-card__title {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.maint-card__desc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+

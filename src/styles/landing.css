@@ -1,0 +1,234 @@
+/* ═══════════════════════════════════════════════════════════
+   SoundDesk — Unslopped Architectural Home Layout
+   ═══════════════════════════════════════════════════════════ */
+
+.home-hero {
+  padding: calc(54px + 64px) 0 56px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.home-hero__grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.home-hero__title {
+  font-size: clamp(2.1rem, 3.8vw, 3.15rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin-bottom: 18px;
+}
+
+.home-hero__lead {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  max-width: 48ch;
+  margin-bottom: 28px;
+}
+
+.home-hero__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.home-hero__textlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 8px 4px;
+}
+
+.home-hero__textlink:hover {
+  color: var(--text);
+}
+
+/* Right Hero Panel: Real Product Mini Console Preview (Zero Slop Orbs) */
+.hero-workbench-card {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  text-decoration: none;
+  transition: border-color var(--transition-fast);
+}
+
+.hero-workbench-card:hover {
+  border-color: var(--border-light);
+}
+
+.hero-workbench-card__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.hero-workbench-card__spec {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--border);
+}
+
+.hero-workbench-card__cell {
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.hero-workbench-card__cell + .hero-workbench-card__cell {
+  border-left: 1px solid var(--border);
+}
+
+.hero-workbench-card__val {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+/* Primary Workstations — Ruled Hairline Directory (Zero Card-in-Card Nesting) */
+.directory-section {
+  padding: 56px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.directory-heading {
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.workstations-table {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.ws-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px;
+  text-decoration: none;
+  background: transparent;
+  transition: background var(--transition-fast);
+}
+
+.ws-cell + .ws-cell {
+  border-left: 1px solid var(--border);
+}
+
+.ws-cell:hover {
+  background: var(--card);
+}
+
+.ws-cell__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.ws-cell__desc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-bottom: 18px;
+}
+
+.ws-cell__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--primary);
+}
+
+/* Supporting Guides — Compact 2x2 Ruled List */
+.guides-section {
+  padding: 48px 0 72px;
+}
+
+.guides-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--border);
+}
+
+.guide-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 16px;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+  transition: background var(--transition-fast);
+}
+
+.guide-row:nth-child(odd) {
+  border-right: 1px solid var(--border);
+}
+
+.guide-row:hover {
+  background: var(--surface);
+}
+
+.guide-row__name {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.guide-row__desc {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+@media (max-width: 960px) {
+  .home-hero__grid,
+  .workstations-table,
+  .guides-list {
+    grid-template-columns: 1fr;
+  }
+  .ws-cell + .ws-cell {
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+  .guide-row:nth-child(odd) {
+    border-right: none;
+  }
+}

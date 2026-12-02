@@ -1,0 +1,7 @@
+/* Image protection — casual-copy deterrents (per project rules) */
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+  pointer-events: auto;
+}
+

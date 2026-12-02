@@ -1,0 +1,6 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/((?!assets/|vendor/|measurement-processor\\.js|image-protection\\.).*)", "destination": "/index.html" }
+  ]
+}
