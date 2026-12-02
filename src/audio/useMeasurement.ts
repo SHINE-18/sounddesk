@@ -1,10 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
+import { soundDeskAudio } from '../audio-engine/audioEngine';
 import { accumulate, emptyBlock, energyDb, loadShows, logBlock, saveShow, type MeterBlock, type Show } from './showLog';
 import { ringingTone, type Ring } from './systemAnalysis';
 
 interface Pair { ref: Float32Array; mic: Float32Array; rate: number }
 interface Capture { resolve: (pair: Pair) => void; reject: (e: Error) => void; timer: number }
-interface Input { context: AudioContext; stream: MediaStream; node: AudioWorkletNode; analyser: AnalyserNode; name: string }
+interface Input {
+  context: AudioContext;
+  stream: MediaStream;
+  source: MediaStreamAudioSourceNode;
+  node: AudioWorkletNode;
+  analyser: AnalyserNode;
+  mute: GainNode;
+  onStateChange: () => void;
+  name: string;
+}
 
 export function useMeasurement() {
   const input = useRef<Input | null>(null), version = useRef(0), pending = useRef<Capture | null>(null);
@@ -32,9 +42,13 @@ export function useMeasurement() {
       pending.current.reject(Error('Capture stopped.')); pending.current = null;
     }
     if (active) {
-      active.node.port.onmessage = null; active.context.onstatechange = null;
+      active.node.port.onmessage = null;
+      active.context.removeEventListener('statechange', active.onStateChange);
       active.stream.getTracks().forEach(t => { t.onended = null; t.stop(); });
-      active.node.disconnect(); void active.context.close().catch(() => {});
+      try { active.source.disconnect(); } catch { /* ignore */ }
+      try { active.node.disconnect(); } catch { /* ignore */ }
+      try { active.analyser.disconnect(); } catch { /* ignore */ }
+      try { active.mute.disconnect(); } catch { /* ignore */ }
     }
     latest.current = null; setStatus('idle'); setRing(null);
   }
@@ -72,23 +86,26 @@ export function useMeasurement() {
     let stream: MediaStream | undefined, context: AudioContext | undefined;
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw Error('Microphone capture needs HTTPS or localhost in a supported browser.');
-      context = new AudioContext();
-      await context.resume();
+      context = await soundDeskAudio.ensureWorkletModule('/measurement-processor.js');
       stream = await navigator.mediaDevices.getUserMedia({ audio: {
         deviceId: device ? { exact: device } : undefined, channelCount: { ideal: 2 },
         echoCancellation: false, noiseSuppression: false, autoGainControl: false
       } });
-      await context.audioWorklet.addModule('/measurement-processor.js');
       if (version.current !== ticket) throw Error('Capture cancelled.');
       const node = new AudioWorkletNode(context, 'sounddesk-measurement', { channelInterpretation: 'discrete', outputChannelCount: [1] });
+      const source = context.createMediaStreamSource(stream);
       const analyser = context.createAnalyser(), mute = context.createGain();
       analyser.fftSize = 8192; analyser.smoothingTimeConstant = 0.42;
       mute.gain.value = 0;
-      context.createMediaStreamSource(stream).connect(node).connect(analyser).connect(mute).connect(context.destination);
+      source.connect(node).connect(analyser).connect(mute).connect(context.destination);
       const track = stream.getAudioTracks()[0], rate = context.sampleRate;
       const audioEpoch = Date.now() - context.currentTime * 1000;
       const settings = track.getSettings();
-      input.current = { context, stream, analyser, node, name: track.label || 'Microphone' };
+      const onStateChange = () => {
+        if (context?.state === 'closed' && input.current) { stop(); setWarning('Audio capture was interrupted. The show log was saved.'); }
+      };
+      context.addEventListener('statechange', onStateChange);
+      input.current = { context, stream, source, analyser, node, mute, onStateChange, name: track.label || 'Microphone' };
       setStatus('live'); setOffset(null); setMeter(null); total.current = emptyBlock();
       bins.current.fill(-Infinity);
       if (settings.autoGainControl || settings.echoCancellation || settings.noiseSuppression)
@@ -96,9 +113,6 @@ export function useMeasurement() {
       void navigator.mediaDevices.enumerateDevices().then(list => setDevices(list.filter(d => d.kind === 'audioinput'))).catch(() => {});
       track.onended = () => { stop(); setWarning('The audio input disconnected. The show log was saved.'); };
       track.onmute = () => setWarning('Input muted. Check the device and verify coverage in the show report.');
-      context.onstatechange = () => {
-        if (context?.state !== 'running' && input.current) { stop(); setWarning('Audio capture was interrupted. The show log was saved.'); }
-      };
       let candidate = 0, held = 0, lastSaved = 0;
       node.port.onmessage = ({ data }) => {
         if (version.current !== ticket) return;
@@ -128,7 +142,6 @@ export function useMeasurement() {
       };
     } catch (e) {
       stream?.getTracks().forEach(t => t.stop());
-      if (context && context.state !== 'closed') void context.close().catch(() => {});
       if (version.current === ticket) { setStatus('idle'); setWarning(e instanceof Error ? e.message : 'Could not open input.'); }
     }
   }

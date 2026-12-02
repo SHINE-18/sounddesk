@@ -1,5 +1,6 @@
 import { WEQ8Runtime } from 'weq8';
 import type { WEQ8Spec } from 'weq8/spec';
+import { soundDeskAudio } from '../audio-engine/audioEngine';
 import { buildFreeTrackAudioBuffer, encodeWavBytes } from './freeTracks';
 import { mixerSpec, SANDBOX_PRESETS, type SandboxPreset } from './mixerPresets';
 
@@ -25,41 +26,102 @@ export class SandboxAudioEngine {
   private buffer: AudioBuffer | null = null;
   private sourceNode: AudioBufferSourceNode | null = null;
   private chain: ReturnType<typeof processingChain> | null = null;
+  private previewRuntime: WEQ8Runtime | null = null;
+  private runtimeListeners = new Set<() => void>();
   private sourceVersion = 0;
   private wetGain: GainNode | null = null;
   private dryGain: GainNode | null = null;
   private masterGain: GainNode | null = null;
   private analyser: AnalyserNode | null = null;
 
+  private unregisterPause: (() => void) | null = null;
   public isPlaying = false;
   public startTime = 0;
   public pauseOffset = 0;
+  public trackTitle = 'Test Signal: Drum Pattern (Ready)';
+  public activeTrackId = 'drums';
+  public activeSourceType: 'synth' | 'builtin' | 'upload' = 'synth';
 
   private ensure(): AudioContext | null {
-    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AC) return null;
-    if (!this.ctx) {
-      this.ctx = new AC();
-      this.chain = processingChain(this.ctx, mixerSpec(SANDBOX_PRESETS.flat));
-      this.wetGain = this.ctx.createGain();
-      this.dryGain = this.ctx.createGain();
+    const sharedCtx = soundDeskAudio.ensureContextSync();
+    if (!sharedCtx) return null;
+
+    if (!this.unregisterPause) {
+      this.unregisterPause = soundDeskAudio.registerPauseHandler('sandbox', () => this.pause());
+    }
+
+    if (this.ctx !== sharedCtx || !this.chain) {
+      this.ctx = sharedCtx;
+      const initialSpec = this.previewRuntime
+        ? structuredClone(this.previewRuntime.spec)
+        : mixerSpec(SANDBOX_PRESETS.flat);
+      this.chain = processingChain(sharedCtx, initialSpec);
+      this.previewRuntime = null;
+      this.wetGain = sharedCtx.createGain();
+      this.dryGain = sharedCtx.createGain();
       this.dryGain.gain.value = 0;
 
       this.chain.makeup.connect(this.wetGain);
 
-      this.masterGain = this.ctx.createGain();
+      this.masterGain = sharedCtx.createGain();
       this.masterGain.gain.value = 0.8;
 
-      this.analyser = this.ctx.createAnalyser();
+      this.analyser = sharedCtx.createAnalyser();
       this.analyser.fftSize = 2048;
       this.analyser.smoothingTimeConstant = 0.85;
 
       this.wetGain.connect(this.masterGain);
       this.dryGain.connect(this.masterGain);
       this.masterGain.connect(this.analyser);
-      this.analyser.connect(this.ctx.destination);
+      this.analyser.connect(soundDeskAudio.getMasterInput());
+
+      const persisted = soundDeskAudio.getTrackSlot(0);
+      if (persisted && persisted.buffer.sampleRate === sharedCtx.sampleRate && !this.buffer) {
+        this.buffer = persisted.buffer;
+        this.trackTitle = persisted.title;
+        this.activeTrackId = persisted.sourceKey;
+        this.activeSourceType = persisted.sourceType === 'upload' ? 'upload' : persisted.sourceType === 'builtin' ? 'builtin' : 'synth';
+      }
+      this.notifyRuntimeListeners();
     }
-    return this.ctx;
+    return sharedCtx;
+  }
+
+  private notifyRuntimeListeners(): void {
+    for (const fn of this.runtimeListeners) fn();
+  }
+
+  public subscribeRuntime(listener: () => void): () => void {
+    this.runtimeListeners.add(listener);
+    return () => {
+      this.runtimeListeners.delete(listener);
+    };
+  }
+
+  private ensurePreviewRuntime(): WEQ8Runtime | undefined {
+    if (this.previewRuntime) return this.previewRuntime;
+    if (typeof window === 'undefined' || typeof OfflineAudioContext === 'undefined') return undefined;
+    const offline = new OfflineAudioContext(1, 128, 48000);
+    this.previewRuntime = new WEQ8Runtime(offline, mixerSpec(SANDBOX_PRESETS.flat));
+    return this.previewRuntime;
+  }
+
+  private persistTrackSlot(buffer: AudioBuffer, title: string, sourceType: 'synth' | 'builtin' | 'upload', sourceKey: string): void {
+    this.trackTitle = title;
+    this.activeSourceType = sourceType;
+    this.activeTrackId = sourceKey;
+    soundDeskAudio.setTrackSlot(0, {
+      id: `${sourceType}:${sourceKey}`,
+      slotIndex: 0,
+      title,
+      sourceType,
+      sourceKey,
+      buffer,
+      duration: buffer.duration,
+      sampleRate: buffer.sampleRate,
+      channels: buffer.numberOfChannels,
+      loadedAt: Date.now(),
+    });
   }
 
   public loadTestSignal(kind: 'drums' | 'pink' | 'sweep'): number {
@@ -156,6 +218,15 @@ export class SandboxAudioEngine {
       }
       this.buffer = buf;
     }
+    if (this.buffer) {
+      const label =
+        kind === 'pink'
+          ? 'Test Signal: Pink Noise'
+          : kind === 'sweep'
+            ? 'Test Signal: Frequency Sweep'
+            : 'Test Signal: Drum Pattern';
+      this.persistTrackSlot(this.buffer, label, 'synth', kind);
+    }
     return this.buffer.duration;
   }
 
@@ -167,6 +238,7 @@ export class SandboxAudioEngine {
     if (this.sourceVersion !== version) return 0;
     this.buffer = decoded;
     this.pauseOffset = 0;
+    this.persistTrackSlot(decoded, file.name, 'upload', file.name);
     return this.buffer.duration;
   }
 
@@ -176,12 +248,14 @@ export class SandboxAudioEngine {
     this.pauseOffset = 0;
     this.sourceVersion++;
     this.buffer = buildFreeTrackAudioBuffer(ctx, trackId);
+    this.persistTrackSlot(this.buffer, trackId, 'builtin', trackId);
     return this.buffer.duration;
   }
 
   public play(): number {
     const ctx = this.ensure();
     if (!ctx) return 0;
+    soundDeskAudio.pauseOthers('sandbox');
     if (!this.buffer) this.loadTestSignal('drums');
     if (!this.buffer) return 0;
 
@@ -255,14 +329,13 @@ export class SandboxAudioEngine {
   }
 
   public getRuntime() {
-    this.ensure();
-    return this.chain?.eq;
+    return this.chain?.eq ?? this.ensurePreviewRuntime();
   }
 
   public async unlock() {
-    const ctx = this.ensure();
+    const ctx = await soundDeskAudio.ensureRunning();
+    this.ensure();
     if (!ctx) throw Error('This browser does not support Web Audio.');
-    if (ctx.state !== 'running') await ctx.resume();
   }
 
   public applyPreset(preset: SandboxPreset) {
@@ -306,12 +379,7 @@ export class SandboxAudioEngine {
   }
 
   public dispose() {
-    this.stop();
-    if (this.ctx) void this.ctx.close().catch(() => {});
-    this.ctx = null;
-    this.chain = null;
-    this.buffer = null;
-    this.analyser = this.masterGain = this.wetGain = this.dryGain = null;
+    this.pause();
   }
 
   public getAnalyser(): AnalyserNode | null {
@@ -322,6 +390,8 @@ export class SandboxAudioEngine {
     return this.chain?.comp.reduction ?? 0;
   }
 }
+
+export const sharedSandboxAudio = new SandboxAudioEngine();
 
 
 

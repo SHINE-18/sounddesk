@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Pause, Play, RotateCcw, Square, Upload, Volume2 } from 'lucide-react';
 import { FREE_TRACKS, downloadFreeTrackWav, type FreeTrackInfo } from '../../audio/freeTracks';
-import { SandboxAudioEngine } from '../../audio/sandboxEngine';
+import { sharedSandboxAudio } from '../../audio/sandboxEngine';
 import { SANDBOX_PRESETS, type SandboxPreset } from '../../audio/mixerPresets';
+import { soundDeskAudio } from '../../audio-engine/audioEngine';
+import { useAppStore } from '../../store/useAppStore';
 import { MixerEq } from './MixerEq';
 import '../../styles/track-mixer.css';
 
@@ -13,7 +15,12 @@ function fmtTime(sec: number): string {
 }
 
 export default function TrackMixerLab() {
-  const [sandboxAudio] = useState(() => new SandboxAudioEngine());
+  const sandboxAudio = sharedSandboxAudio;
+  const loadedTrackMeta = useAppStore((s) => s.loadedTrackMeta);
+  const setLoadedTrackMeta = useAppStore((s) => s.setLoadedTrackMeta);
+  const setActiveDeckSelection = useAppStore((s) => s.setActiveDeckSelection);
+  const activeDeckSelection = useAppStore((s) => s.activeDeckSelection);
+
   const [exporting, setExporting] = useState(false);
   const intent = useRef(0);
   const mounted = useRef(false);
@@ -22,13 +29,34 @@ export default function TrackMixerLab() {
   const [masterVol, setMasterVol] = useState(0.8);
   const [bypass, setBypass] = useState(false);
   const [presetKey, setPresetKey] = useState('flat');
-  const [playing, setPlaying] = useState(false);
-  const [fileLabel, setFileLabel] = useState('Test Signal: Drum Pattern (Ready)');
-  const [statusMsg, setStatusMsg] = useState('Click Play or choose a signal to begin audio engine');
+
+  const initialSlot = soundDeskAudio.getTrackSlot(0);
+  const matchedInitialTrack = initialSlot?.sourceKey
+    ? FREE_TRACKS.find((t) => t.id === initialSlot.sourceKey)
+    : undefined;
+  const [playing, setPlaying] = useState(() => sandboxAudio.isPlaying);
+  const [fileLabel, setFileLabel] = useState(
+    () =>
+      matchedInitialTrack?.title ??
+      loadedTrackMeta?.title ??
+      initialSlot?.title ??
+      activeDeckSelection?.title ??
+      'Test Signal: Drum Pattern (Ready)',
+  );
+  const [statusMsg, setStatusMsg] = useState(() =>
+    sandboxAudio.isPlaying
+      ? 'Playing'
+      : initialSlot
+        ? 'Loaded track preserved across views — press Play to continue'
+        : 'Click Play or choose a signal to begin audio engine',
+  );
   const [grDb, setGrDb] = useState(0);
-  const [curSec, setCurSec] = useState(0);
-  const [totSec, setTotSec] = useState(0);
-  const [activeTrack, setActiveTrack] = useState<FreeTrackInfo | null>(null);
+  const [curSec, setCurSec] = useState(() => sandboxAudio.getCurrentSec());
+  const [totSec, setTotSec] = useState(() => initialSlot?.duration ?? sandboxAudio.getDuration());
+  const [activeTrack, setActiveTrack] = useState<FreeTrackInfo | null>(() => {
+    const id = initialSlot?.sourceKey ?? activeDeckSelection?.id;
+    return id ? FREE_TRACKS.find((t) => t.id === id) ?? null : null;
+  });
 
   const fileInRef = useRef<HTMLInputElement | null>(null);
   const waveCvRef = useRef<HTMLCanvasElement | null>(null);
@@ -36,17 +64,23 @@ export default function TrackMixerLab() {
 
   useEffect(() => {
     mounted.current = true;
-    const unsubscribe = sandboxAudio.getRuntime()?.on('filtersChanged', () => {
+    const unsubscribeEq = sandboxAudio.getRuntime()?.on('filtersChanged', () => {
       if (!presetChange.current) setPresetKey('custom');
+    });
+    const unsubscribeAudio = soundDeskAudio.subscribe(() => {
+      if (!mounted.current) return;
+      if (!sandboxAudio.isPlaying) {
+        setPlaying(false);
+      }
     });
     return () => {
       mounted.current = false;
       intent.current++;
-      unsubscribe?.();
-      sandboxAudio.dispose();
+      unsubscribeEq?.();
+      unsubscribeAudio();
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, []);
+  }, [sandboxAudio]);
 
   useEffect(() => {
     sandboxAudio.applyDsp(comp, masterVol, bypass);
@@ -114,8 +148,25 @@ export default function TrackMixerLab() {
       if (load) {
         const duration = await load();
         if (version !== intent.current || !duration) return;
-        setFileLabel(label || 'Audio source');
+        const slot = soundDeskAudio.getTrackSlot(0);
+        const resolvedLabel = label || slot?.title || 'Audio source';
+        setFileLabel(resolvedLabel);
         setActiveTrack(track);
+        if (slot) {
+          setLoadedTrackMeta({
+            slotIndex: 0,
+            title: track?.title ?? resolvedLabel,
+            sourceType: slot.sourceType,
+            sourceKey: slot.sourceKey,
+            duration: slot.duration,
+            loadedAt: slot.loadedAt,
+          });
+        }
+        setActiveDeckSelection({
+          kind: track ? 'free-track' : slot?.sourceType === 'upload' ? 'upload' : 'preset',
+          id: track?.id ?? slot?.sourceKey ?? resolvedLabel,
+          title: track?.title ?? resolvedLabel,
+        });
       }
       setTotSec(sandboxAudio.play());
       setPlaying(true);

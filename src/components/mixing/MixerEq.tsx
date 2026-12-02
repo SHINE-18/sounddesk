@@ -39,8 +39,13 @@ const hasQ = (type: FilterType | 'noop') => /^(lowpass|highpass|bandpass|peaking
 export function MixerEq({ engine }: { engine: SandboxAudioEngine }) {
   const mount = useRef<HTMLDivElement>(null);
   const hostRef = useRef<EqEditor | null>(null);
+  const [rtRev, setRtRev] = useState(0);
   const [selected, setSelected] = useState(0);
   const [bands, setBands] = useState<WEQ8Filter[]>(() => engine.getRuntime()?.spec.map((f) => ({ ...f })) ?? []);
+
+  useEffect(() => {
+    return engine.subscribeRuntime(() => setRtRev((r) => r + 1));
+  }, [engine]);
 
   useEffect(() => {
     const runtime = engine.getRuntime();
@@ -153,7 +158,7 @@ export function MixerEq({ engine }: { engine: SandboxAudioEngine }) {
       hostRef.current = null;
       host.remove();
     };
-  }, [engine]);
+  }, [engine, rtRev]);
 
   const runtime = engine.getRuntime();
   const band = bands[selected] ?? { type: 'noop', frequency: 1000, gain: 0, Q: 1, bypass: false };

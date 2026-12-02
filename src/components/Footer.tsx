@@ -1,18 +1,23 @@
 import { Link } from 'react-router-dom';
+import { useT } from '../i18n';
 
 export function Footer() {
+  const { t } = useT();
   return (
     <footer className="footer">
       <div className="footer__inner">
-        <p className="footer__copyright">
-          © 2026 SoundDesk — Mixing Station, Studio DSP &amp; 3D Acoustics CAD. Built for volunteer &amp; pro sound engineers.
-        </p>
+        <div>
+          <p className="footer__copyright">{t('footer.tagline')}</p>
+          <p className="footer__copyright" style={{ marginTop: 4, fontSize: '0.72rem' }}>
+            {t('footer.meta')}
+          </p>
+        </div>
         <div className="footer__links">
-          <Link to="/live-sound" className="footer__link">Live console</Link>
-          <Link to="/learn" className="footer__link">Learn</Link>
-          <Link to="/mixing-station" className="footer__link">Mixing Station</Link>
-          <Link to="/signal-flow" className="footer__link">Signal Flow</Link>
-          <Link to="/equipment" className="footer__link">Equipment</Link>
+          <Link to="/learn" className="footer__link">{t('nav.learn')}</Link>
+          <Link to="/mixer" className="footer__link">{t('nav.mixer')}</Link>
+          <Link to="/room" className="footer__link">{t('nav.room')}</Link>
+          <Link to="/challenges" className="footer__link">{t('nav.challenges')}</Link>
+          <Link to="/measure" className="footer__link">{t('nav.measure')}</Link>
         </div>
       </div>
     </footer>

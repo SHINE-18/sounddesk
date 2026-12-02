@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 
+const ROOM_STORAGE_KEY = 'sounddesk.room.v1';
+
 export type SkillTier = 'beginner' | 'intermediate' | 'pro';
 export type StationModuleId = 'track-mixer' | 'instruments' | 'pivots' | 'reference' | 'acoustics' | 'playbook';
 export type MixMode = 'worst' | 'raw' | 'pro' | 'custom';
@@ -280,118 +282,166 @@ export const ROOM_PRESETS: Record<
   }
 };
 
-export const useStationStore = create<StationState>((set) => ({
-  tier: 'beginner',
-  activeInstId: 'vocal',
-  instMode: 'pro',
-  activePivotFreq: 200,
-  quizScore: 0,
-  quizAttempts: 0,
-  quizStreak: 0,
-  refMode: 'pro',
+const DEFAULT_ROOM_STATE: RoomConfigState = {
+  unit: 'ft',
+  view: 'plan',
+  activePreset: 'medium',
+  lenFt: 65,
+  widFt: 38,
+  heiFt: 15,
+  stageFt: 12,
+  shape: 'rect',
+  material: 'partial',
+  environment: 'indoor',
+  program: 'worship',
+  audienceLayout: 'mixed',
+  crowd: 0.9,
+  noiseZone: 'residential',
+  eventPeriod: 'day',
+  horizontalCoverageDeg: 90,
+  verticalCoverageDeg: 50,
+  coverageToleranceDb: 6,
+  paType: 'auto',
+  subMode: 'center',
+  layers: { cones: true, spl: true, bass: true, rays: true, dims: true },
+  lockSymmetry: true,
+  cameraPreset3D: 'orbit',
+  manual: {},
+  extraSpeakers: [],
+  floorNumber: 0,
+  beamCount: 0,
+  beamDepthM: 0.45,
+  columnPairs: 0,
+  columnInsetM: 0.6,
+};
 
-  room: {
-    unit: 'ft',
-    view: 'plan',
-    activePreset: 'medium',
-    lenFt: 65,
-    widFt: 38,
-    heiFt: 15,
-    stageFt: 12,
-    shape: 'rect',
-    material: 'partial',
-    environment: 'indoor',
-    program: 'worship',
-    audienceLayout: 'mixed',
-    crowd: 0.9,
-    noiseZone: 'residential',
-    eventPeriod: 'day',
-    horizontalCoverageDeg: 90,
-    verticalCoverageDeg: 50,
-    coverageToleranceDb: 6,
-    paType: 'auto',
-    subMode: 'center',
-    layers: { cones: true, spl: true, bass: true, rays: true, dims: true },
-    lockSymmetry: true,
-    cameraPreset3D: 'orbit',
-    manual: {},
-    extraSpeakers: [],
-    floorNumber: 0,
-    beamCount: 0,
-    beamDepthM: 0.45,
-    columnPairs: 0,
-    columnInsetM: 0.6
-  },
-
-  setTier: (tier) => set({ tier }),
-  setActiveInstId: (activeInstId) => set({ activeInstId }),
-  setInstMode: (instMode) => set({ instMode }),
-  setActivePivotFreq: (activePivotFreq) => set({ activePivotFreq }),
-  recordQuizAnswer: (correct) =>
-    set((s) => ({
-      quizAttempts: s.quizAttempts + 1,
-      quizScore: s.quizScore + (correct ? 1 : 0),
-      quizStreak: correct ? s.quizStreak + 1 : 0
-    })),
-  setRefMode: (refMode) => set({ refMode }),
-
-  updateRoom: (partial) =>
-    set((s) => ({
-      room: { ...s.room, ...partial }
-    })),
-
-  updateRoomLayer: (key, value) =>
-    set((s) => ({
-      room: {
-        ...s.room,
-        layers: { ...s.room.layers, [key]: value }
-      }
-    })),
-
-  updateRoomManual: (partial) =>
-    set((s) => ({
-      room: {
-        ...s.room,
-        manual: { ...s.room.manual, ...partial }
-      }
-    })),
-
-  resetRoomManual: () =>
-    set((s) => ({
-      room: { ...s.room, manual: {} }
-    })),
-
-  applyRoomPreset: (key) => {
-    const p = ROOM_PRESETS[key];
-    set((s) => ({
-      room: {
-        ...s.room,
-        activePreset: key,
-        lenFt: p.lenFt,
-        widFt: p.widFt,
-        heiFt: p.heiFt,
-        stageFt: p.stageFt,
-        shape: p.shape,
-        material: p.material,
-        environment: p.environment,
-        program: p.program,
-        audienceLayout: p.audienceLayout,
-        crowd: p.crowd,
-        noiseZone: p.noiseZone,
-        eventPeriod: p.eventPeriod,
-        horizontalCoverageDeg: p.horizontalCoverageDeg,
-        verticalCoverageDeg: p.verticalCoverageDeg,
-        coverageToleranceDb: p.coverageToleranceDb,
-        paType: p.paType,
-        subMode: p.subMode,
-        floorNumber: key === 'building' ? 3 : 0,
-        beamCount: key === 'building' ? 3 : 0,
-        beamDepthM: 0.45,
-        columnPairs: key === 'building' ? 2 : 0,
-        columnInsetM: 0.6,
-        manual: {}
-      }
-    }));
+function readSavedRoom(): RoomConfigState {
+  if (typeof window === 'undefined') return DEFAULT_ROOM_STATE;
+  try {
+    const raw = window.localStorage.getItem(ROOM_STORAGE_KEY);
+    if (!raw) return DEFAULT_ROOM_STATE;
+    const parsed = JSON.parse(raw) as Partial<RoomConfigState> | null;
+    if (!parsed || typeof parsed !== 'object') return DEFAULT_ROOM_STATE;
+    return {
+      ...DEFAULT_ROOM_STATE,
+      ...parsed,
+      layers: {
+        ...DEFAULT_ROOM_STATE.layers,
+        ...(parsed.layers && typeof parsed.layers === 'object' ? parsed.layers : {}),
+      },
+      manual:
+        parsed.manual && typeof parsed.manual === 'object' ? parsed.manual : {},
+      extraSpeakers: Array.isArray(parsed.extraSpeakers)
+        ? parsed.extraSpeakers
+        : [],
+    };
+  } catch {
+    return DEFAULT_ROOM_STATE;
   }
-}));
+}
+
+function saveRoomSafe(room: RoomConfigState): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(ROOM_STORAGE_KEY, JSON.stringify(room));
+  } catch {
+    // Ignore storage unavailability cleanly.
+  }
+}
+
+export const useStationStore = create<StationState>((set, get) => {
+  const persistRoom = () => saveRoomSafe(get().room);
+  return {
+    tier: 'beginner',
+    activeInstId: 'vocal',
+    instMode: 'pro',
+    activePivotFreq: 200,
+    quizScore: 0,
+    quizAttempts: 0,
+    quizStreak: 0,
+    refMode: 'pro',
+
+    room: readSavedRoom(),
+
+    setTier: (tier) => set({ tier }),
+    setActiveInstId: (activeInstId) => set({ activeInstId }),
+    setInstMode: (instMode) => set({ instMode }),
+    setActivePivotFreq: (activePivotFreq) => set({ activePivotFreq }),
+    recordQuizAnswer: (correct) =>
+      set((s) => ({
+        quizAttempts: s.quizAttempts + 1,
+        quizScore: s.quizScore + (correct ? 1 : 0),
+        quizStreak: correct ? s.quizStreak + 1 : 0,
+      })),
+    setRefMode: (refMode) => set({ refMode }),
+
+    updateRoom: (partial) => {
+      set((s) => ({
+        room: { ...s.room, ...partial },
+      }));
+      persistRoom();
+    },
+
+    updateRoomLayer: (key, value) => {
+      set((s) => ({
+        room: {
+          ...s.room,
+          layers: { ...s.room.layers, [key]: value },
+        },
+      }));
+      persistRoom();
+    },
+
+    updateRoomManual: (partial) => {
+      set((s) => ({
+        room: {
+          ...s.room,
+          manual: { ...s.room.manual, ...partial },
+        },
+      }));
+      persistRoom();
+    },
+
+    resetRoomManual: () => {
+      set((s) => ({
+        room: { ...s.room, manual: {} },
+      }));
+      persistRoom();
+    },
+
+    applyRoomPreset: (key) => {
+      const p = ROOM_PRESETS[key];
+      set((s) => ({
+        room: {
+          ...s.room,
+          activePreset: key,
+          lenFt: p.lenFt,
+          widFt: p.widFt,
+          heiFt: p.heiFt,
+          stageFt: p.stageFt,
+          shape: p.shape,
+          material: p.material,
+          environment: p.environment,
+          program: p.program,
+          audienceLayout: p.audienceLayout,
+          crowd: p.crowd,
+          noiseZone: p.noiseZone,
+          eventPeriod: p.eventPeriod,
+          horizontalCoverageDeg: p.horizontalCoverageDeg,
+          verticalCoverageDeg: p.verticalCoverageDeg,
+          coverageToleranceDb: p.coverageToleranceDb,
+          paType: p.paType,
+          subMode: p.subMode,
+          floorNumber: key === 'building' ? 3 : 0,
+          beamCount: key === 'building' ? 3 : 0,
+          beamDepthM: 0.45,
+          columnPairs: key === 'building' ? 2 : 0,
+          columnInsetM: 0.6,
+          manual: {},
+        },
+      }));
+      persistRoom();
+    },
+  };
+});
 

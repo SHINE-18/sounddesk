@@ -1,3 +1,4 @@
+import { soundDeskAudio } from '../audio-engine/audioEngine';
 import { buildFreeTrackAudioBuffer } from './freeTracks';
 import { filterSettings } from './channelEq';
 import { INSTRUMENTS, type EqSnapshot } from '../data/instruments';
@@ -66,27 +67,36 @@ class MixingTrainerAudioEngine {
   private roomDryGain: GainNode | null = null;
   private roomWetGain: GainNode | null = null;
 
+  private unregisterPause: (() => void) | null = null;
+
   private ensureAudio(): AudioContext | null {
-    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AC) return null;
-    if (!this.ctx) {
-      this.ctx = new AC();
-      this.safetyLim = this.ctx.createDynamicsCompressor();
+    const sharedCtx = soundDeskAudio.ensureContextSync();
+    if (!sharedCtx) return null;
+
+    if (!this.unregisterPause) {
+      this.unregisterPause = soundDeskAudio.registerPauseHandler('trainer', () => this.stopAll());
+    }
+
+    if (this.ctx !== sharedCtx || !this.safetyLim) {
+      this.ctx = sharedCtx;
+      this.instBuffers = {};
+      this.safetyLim = sharedCtx.createDynamicsCompressor();
       this.safetyLim.threshold.value = -2.0;
       this.safetyLim.knee.value = 2.0;
       this.safetyLim.ratio.value = 20.0;
       this.safetyLim.attack.value = 0.002;
       this.safetyLim.release.value = 0.08;
-      this.safetyLim.connect(this.ctx.destination);
+      this.safetyLim.connect(soundDeskAudio.getMasterInput());
     }
-    if (this.ctx.state === 'suspended') {
-      void this.ctx.resume();
+    if (sharedCtx.state === 'suspended') {
+      void sharedCtx.resume().catch(() => {});
     }
-    return this.ctx;
+    soundDeskAudio.pauseOthers('trainer');
+    return sharedCtx;
   }
 
   public getSampleRate(): number {
-    return this.ctx?.sampleRate || 48000;
+    return this.ctx?.sampleRate || soundDeskAudio.peekContext()?.sampleRate || 48000;
   }
 
   public stopAll(): void {
