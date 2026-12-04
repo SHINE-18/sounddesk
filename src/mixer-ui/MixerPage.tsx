@@ -1,42 +1,108 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Play, Sparkles, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Columns,
+  Layers,
+  Pause,
+  Play,
+  Plus,
+  Repeat,
+  Sparkles,
+  Square,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import { StudioAudioNoticeBar } from '../components/StudioAudioNoticeBar';
-import TrackMixerLab from '../components/mixing/TrackMixerLab';
-import { FREE_TRACKS } from '../audio/freeTracks';
-import { sharedSandboxAudio } from '../audio/sandboxEngine';
-import { soundDeskAudio } from '../audio-engine/audioEngine';
+import { multitrackAudio } from '../audio-engine/multitrackEngine';
+import { ConsoleView } from './ConsoleView';
+import { TrackView } from './TrackView';
+import { TrackFxPanel } from './TrackFxPanel';
 import { useT, type TranslationKey } from '../i18n';
 import { useAppStore } from '../store/useAppStore';
+import { useMixerStore } from '../store/useMixerStore';
 import '../styles/mixing-station.css';
+
+function formatSec(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  const tenths = Math.floor((sec % 1) * 10);
+  return `${m}:${s < 10 ? '0' : ''}${s}.${tenths}`;
+}
 
 export default function MixerPage() {
   const { t } = useT();
   const mixerPromptLessonId = useAppStore((s) => s.mixerPromptLessonId);
-  const activeDeckSelection = useAppStore((s) => s.activeDeckSelection);
-  const setLoadedTrackMeta = useAppStore((s) => s.setLoadedTrackMeta);
   const clearMixerPrompt = useAppStore((s) => s.clearMixerPrompt);
 
-  const recTrack = activeDeckSelection?.id
-    ? FREE_TRACKS.find((tr) => tr.id === activeDeckSelection.id)
-    : undefined;
+  const viewMode = useMixerStore((s) => s.viewMode);
+  const setViewMode = useMixerStore((s) => s.setViewMode);
+  const tracks = useMixerStore((s) => s.tracks);
+  const selectedTrackId = useMixerStore((s) => s.selectedTrackId);
+  const isPlaying = useMixerStore((s) => s.isPlaying);
+  const playheadSec = useMixerStore((s) => s.playheadSec);
+  const bpm = useMixerStore((s) => s.bpm);
+  const loopEnabled = useMixerStore((s) => s.loopEnabled);
+  const loopStartSec = useMixerStore((s) => s.loopStartSec);
+  const loopEndSec = useMixerStore((s) => s.loopEndSec);
+  const zoomPxPerSec = useMixerStore((s) => s.zoomPxPerSec);
+  const setTransport = useMixerStore((s) => s.setTransport);
+  const addTrack = useMixerStore((s) => s.addTrack);
 
-  const handleLoadSuggested = async () => {
-    if (!recTrack) return;
-    await sharedSandboxAudio.unlock();
-    const dur = sharedSandboxAudio.loadFreeTrack(recTrack.id);
-    if (dur > 0) {
-      const slot = soundDeskAudio.getTrackSlot(0);
-      if (slot) {
-        setLoadedTrackMeta({
-          slotIndex: 0,
-          title: recTrack.title,
-          sourceType: 'builtin',
-          sourceKey: recTrack.id,
-          duration: dur,
-          loadedAt: slot.loadedAt,
-        });
+  const [meters, setMeters] = useState<Record<string, number>>({});
+  const [selectedGrDb, setSelectedGrDb] = useState(0);
+
+  // Sync live audio parameters whenever tracks or BPM change
+  useEffect(() => {
+    multitrackAudio.syncTracks(tracks, bpm);
+  }, [tracks, bpm]);
+
+  // Animation loop for playhead & meters while playing
+  useEffect(() => {
+    if (!isPlaying) return;
+    let raf = 0;
+    const tick = () => {
+      const pos = multitrackAudio.getPlayheadSec(loopEnabled, loopStartSec, loopEndSec);
+      setTransport({ playheadSec: pos });
+
+      const nextMeters: Record<string, number> = {};
+      for (const tr of tracks) {
+        const m = multitrackAudio.getTrackMeter(tr.id);
+        nextMeters[tr.id] = m.levelNorm;
+        if (tr.id === selectedTrackId) {
+          setSelectedGrDb(m.grDb);
+        }
       }
-      sharedSandboxAudio.play();
+      setMeters(nextMeters);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [isPlaying, loopEnabled, loopStartSec, loopEndSec, tracks, selectedTrackId, setTransport]);
+
+  const handlePlayPause = async () => {
+    if (isPlaying) {
+      const pos = multitrackAudio.pause();
+      setTransport({ isPlaying: false, playheadSec: pos });
+    } else {
+      await multitrackAudio.play(tracks, playheadSec, bpm, loopEnabled, loopStartSec, loopEndSec);
+      setTransport({ isPlaying: true });
+    }
+  };
+
+  const handleStop = () => {
+    const pos = multitrackAudio.stop();
+    setTransport({ isPlaying: false, playheadSec: pos });
+    setMeters({});
+    setSelectedGrDb(0);
+  };
+
+  const handleSeek = async (sec: number) => {
+    setTransport({ playheadSec: sec });
+    if (isPlaying) {
+      await multitrackAudio.play(tracks, sec, bpm, loopEnabled, loopStartSec, loopEndSec);
     }
   };
 
@@ -51,6 +117,24 @@ export default function MixerPage() {
             <p className="workflow-header__sub">{t('mixer.trackPersistenceInfo')}</p>
           </div>
           <div className="workflow-header__actions">
+            <div className="view-toggle-group" role="group" aria-label="Mixer view mode">
+              <button
+                type="button"
+                className={`btn btn--sm${viewMode === 'console' ? ' btn--primary' : ' btn--ghost'}`}
+                onClick={() => setViewMode('console')}
+              >
+                <Columns size={14} aria-hidden="true" />
+                {t('trackView.viewToggleConsole')}
+              </button>
+              <button
+                type="button"
+                className={`btn btn--sm${viewMode === 'track' ? ' btn--primary' : ' btn--ghost'}`}
+                onClick={() => setViewMode('track')}
+              >
+                <Layers size={14} aria-hidden="true" />
+                {t('trackView.viewToggleTrack')}
+              </button>
+            </div>
             <Link to="/learn" className="btn btn--ghost btn--sm">
               <ArrowLeft size={14} aria-hidden="true" />
               {t('mixer.goBackLearn')}
@@ -78,16 +162,6 @@ export default function MixerPage() {
               </span>
             </div>
             <div className="lesson-prompt-banner__actions">
-              {recTrack && (
-                <button
-                  type="button"
-                  className="btn btn--primary btn--sm"
-                  onClick={() => void handleLoadSuggested()}
-                >
-                  <Play size={13} fill="currentColor" aria-hidden="true" />
-                  {recTrack.title}
-                </button>
-              )}
               <button
                 type="button"
                 className="btn btn--ghost btn--sm"
@@ -100,9 +174,82 @@ export default function MixerPage() {
           </div>
         )}
 
-        <TrackMixerLab />
+        <section className="card transport-bar" aria-label="Multitrack transport">
+          <div className="transport-bar__left">
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={() => void handlePlayPause()}
+            >
+              {isPlaying ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+              {isPlaying ? t('trackView.pause') : t('trackView.play')}
+            </button>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={handleStop}>
+              <Square size={14} aria-hidden="true" />
+              {t('trackView.stop')}
+            </button>
+            <button
+              type="button"
+              className={`btn btn--sm${loopEnabled ? ' btn--outline' : ' btn--ghost'}`}
+              onClick={() => setTransport({ loopEnabled: !loopEnabled })}
+            >
+              <Repeat size={13} aria-hidden="true" />
+              {t('trackView.loop')}
+            </button>
+            <span className="transport-bar__time">{formatSec(playheadSec)}</span>
+          </div>
+
+          <div className="transport-bar__right">
+            <label className="transport-bar__bpm">
+              <span>{t('trackView.bpmLabel')}</span>
+              <input
+                type="number"
+                min={40}
+                max={200}
+                value={bpm}
+                onChange={(e) => setTransport({ bpm: Math.max(40, Math.min(200, Number(e.target.value) || 88)) })}
+              />
+            </label>
+            {viewMode === 'track' && (
+              <>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  aria-label={t('trackView.zoomOut')}
+                  onClick={() => setTransport({ zoomPxPerSec: Math.max(24, zoomPxPerSec - 12) })}
+                >
+                  <ZoomOut size={14} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  aria-label={t('trackView.zoomIn')}
+                  onClick={() => setTransport({ zoomPxPerSec: Math.min(120, zoomPxPerSec + 12) })}
+                >
+                  <ZoomIn size={14} aria-hidden="true" />
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              className="btn btn--outline btn--sm"
+              disabled={tracks.length >= 16}
+              onClick={() => addTrack('vocal')}
+            >
+              <Plus size={14} aria-hidden="true" />
+              {t('trackView.addTrack')}
+            </button>
+          </div>
+        </section>
+
+        {viewMode === 'track' ? (
+          <TrackView onSeek={(sec) => void handleSeek(sec)} />
+        ) : (
+          <ConsoleView meters={meters} />
+        )}
+
+        <TrackFxPanel grDb={selectedGrDb} />
       </div>
     </main>
   );
 }
-
