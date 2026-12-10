@@ -61,6 +61,13 @@ export function Navbar() {
           </NavLink>
           <span className="nav__sep" aria-hidden="true" />
           <NavLink
+            to="/tuning-guide"
+            className={({ isActive }) => `nav__link${isActive ? ' active' : ''}`}
+            onClick={close}
+          >
+            {t('nav.tuningGuide')}
+          </NavLink>
+          <NavLink
             to="/measure"
             className={`nav__link nav__link--measure${isMeasureActive ? ' active' : ''}`}
             onClick={close}

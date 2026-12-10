@@ -34,7 +34,7 @@ export default function HomeRolePage() {
     completedLessons.length > 0 || (lastRoute && lastRoute !== '/' && role !== null);
 
   return (
-    <main className="page-shell">
+    <main className="page-shell home-workflow">
       <div className="container">
         <StudioAudioNoticeBar />
 
@@ -150,8 +150,8 @@ export default function HomeRolePage() {
           )}
         </section>
 
-        <section className="workflow-strip" aria-label={t('home.workflowHeading')}>
-          <div className="workflow-strip__label">{t('home.workflowHeading')}</div>
+        <section className="workflow-strip" aria-labelledby="home-workflow-heading">
+          <h2 id="home-workflow-heading" className="workflow-strip__label">{t('home.workflowHeading')}</h2>
           <div className="workflow-strip__items">
             <Link to="/learn" className="workflow-step">{t('home.workflowStages.learn')}</Link>
             <Link to="/mixer" className="workflow-step">{t('home.workflowStages.mixer')}</Link>
@@ -170,10 +170,13 @@ export default function HomeRolePage() {
               <p>{t('home.measureBoxDesc')}</p>
             </div>
           </div>
-          <Link to="/measure" className="btn btn--outline">
-            {t('home.measureBoxCta')}
-            <ArrowRight size={14} aria-hidden="true" />
-          </Link>
+          <div className="measure-callout__actions">
+            <Link to="/measure" className="btn btn--outline">
+              {t('home.measureBoxCta')}
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+            <Link to="/tuning-guide" className="btn btn--ghost">{t('nav.tuningGuide')}</Link>
+          </div>
         </section>
 
         <div className="home-ref-links">

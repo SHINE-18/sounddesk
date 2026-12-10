@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HOLY MASTER — Divine Audio Mastering</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
 
 /* ── SOUNDDESK UNIFIED TOPBAR ── */
@@ -12,7 +12,7 @@
   width: 1180px;
   max-width: 95vw;
   margin: 12px auto 0;
-  background: rgba(7, 7, 15, 0.96);
+  background: #171b1a;
   border: 1px solid var(--border);
   border-radius: 8px;
   backdrop-filter: blur(12px);
@@ -32,24 +32,24 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: 'Cinzel', serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-weight: 700;
   font-size: 16px;
   letter-spacing: 2px;
-  color: var(--gold2);
+  color: #f0f6f2;
   text-decoration: none;
 }
 .sounddesk-topbar__logo-icon {
   width: 26px;
   height: 26px;
   border-radius: 6px;
-  background: linear-gradient(135deg, #160e04, #241808);
-  border: 1px solid rgba(201,168,76,.4);
+  background: #b2f1d8;
+  border: 1px solid #b2f1d8;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 13px;
-  color: var(--gold2);
+  color: #142822;
 }
 .sounddesk-topbar__links {
   display: flex;
@@ -82,23 +82,23 @@
 
 /* ── VARIABLES ── */
 :root {
-  --bg:#030308; --panel:#07070f; --panel2:#0a0a15; --border:#15152a; --border2:#1e1e34;
+  --bg:#132520; --panel:#192e27; --panel2:#213b31; --border:#435b54; --border2:#587366;
   --gold:#c9a84c; --gold2:#e8c96a; --gold3:#f5e090; --gold-dim:#5a4820;
   --cyan:#00d4ff; --green:#00e87a; --red:#ff3558; --purple:#b06aff; --orange:#ff7b2e; --blue:#4488ff;
-  --text:#6070a0; --bright:#b0c0e0; --dim:#2a2a48;
+  --text:#c8d9d0; --bright:#f0f6f2; --dim:#a1bbaf;
   --r:6px; --r2:10px;
 }
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;}
-html,body{background:var(--bg);font-family:'Rajdhani',sans-serif;color:var(--text);min-height:100vh;}
+html,body{background:#eef4ef;font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);min-height:100vh;}
 input,button{font-family:inherit;}
 
 /* ── PLUGIN SHELL ── */
 #app{
   width:1180px; min-width:900px; margin:16px auto 40px;
-  background:radial-gradient(ellipse at 30% 0%,#0a0a18 0%,#03030a 60%);
-  border:1px solid #1c1c30;
+  background:var(--bg);
+  border:1px solid var(--border);
   border-radius:14px;
-  box-shadow:0 0 60px rgba(201,168,76,.06), 0 40px 100px rgba(0,0,0,.95), inset 0 1px 0 rgba(201,168,76,.07);
+  box-shadow:0 14px 36px #14282230;
   overflow:hidden;
   position:relative;
 }
@@ -109,7 +109,7 @@ input,button{font-family:inherit;}
 .hdr{
   display:flex;align-items:center;justify-content:space-between;
   padding:10px 20px;
-  background:linear-gradient(90deg,#04040c,#08081a,#04040c);
+  background:#171b1a;
   border-bottom:1px solid var(--border);
   position:relative;z-index:10;
 }
@@ -126,10 +126,10 @@ input,button{font-family:inherit;}
 }
 @keyframes pulse-halo{0%,100%{box-shadow:0 0 18px rgba(201,168,76,.15)}50%{box-shadow:0 0 32px rgba(201,168,76,.4)}}
 .brand-name{font-family:'Cinzel',serif;font-size:20px;font-weight:900;letter-spacing:6px;background:linear-gradient(180deg,#f5e090,#c9a84c,#7a5010);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 6px rgba(201,168,76,.3));}
-.brand-sub{font-size:8px;color:var(--gold-dim);letter-spacing:3px;font-family:'Share Tech Mono',monospace;margin-top:1px;}
+.brand-sub{font-size:8px;color:var(--dim);letter-spacing:3px;font-family:'Share Tech Mono',monospace;margin-top:1px;}
 .hdr-center{text-align:center;}
 .hdr-center .t{font-family:'Cinzel',serif;font-size:10px;color:var(--dim);letter-spacing:4px;}
-.hdr-center .v{font-size:8px;color:#1e1e38;letter-spacing:2px;font-family:'Share Tech Mono',monospace;margin-top:1px;}
+.hdr-center .v{font-size:8px;color:var(--dim);letter-spacing:2px;font-family:'Share Tech Mono',monospace;margin-top:1px;}
 .hdr-right{display:flex;gap:8px;align-items:center;}
 .status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);transition:all .3s;}
 .status-dot.off{background:var(--red);box-shadow:0 0 8px var(--red);}
@@ -148,7 +148,7 @@ input,button{font-family:inherit;}
 .topbar{
   display:flex;align-items:center;gap:14px;
   padding:7px 20px;
-  background:#05050d;
+  background:var(--panel);
   border-bottom:1px solid var(--border);
   position:relative;z-index:10;
   flex-wrap:wrap;

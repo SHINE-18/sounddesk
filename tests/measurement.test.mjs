@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { transferTrace, phaseAlignment, crossover, eqSuggestions, parseTrace, ringingTone } from '../src/audio/systemAnalysis.ts';
-import { emptyBlock, logBlock, energyDb } from '../src/audio/showLog.ts';
+import { transferTrace, phaseAlignment, crossover, eqSuggestions, eqFir, filterMagnitude, impulseWav, modelEq, parseTrace, ringingTone } from '../src/audio/systemAnalysis.ts';
+import { emptyBlock, logBlock, energyDb, showCsv } from '../src/audio/showLog.ts';
+import { analyzeImpulse, exampleImpulse, impulseOnset } from '../src/audio/roomImpulse.ts';
 
 const rate = 48000;
 function noise(length) {
@@ -91,5 +92,50 @@ test('twelve-hour logging accumulates sample energy and peak hold, using one row
   assert.equal(show.samples/rate,43200);
   assert.equal(energyDb(show.energy[0],show.samples),-20);
   assert.equal(show.peaks[0],.2);
+});
+
+test('EQ model preserves a narrow null and exports a symmetric, correctly scaled FIR WAV', () => {
+  const points = Array.from({ length: 321 }, (_, index) => {
+    const hz = 60 * 250 ** (index / 320);
+    const db = -Math.log2(hz / 1000) +
+      8 * Math.exp(-(Math.log2(hz / 430) ** 2) / 0.08) -
+      15 * Math.exp(-(Math.log2(hz / 1700) ** 2) / 0.003);
+    return { hz, db, phase: 0 };
+  });
+  const model = modelEq({ name: 'tuning fixture', points }, -1, 75, 12000);
+  assert.equal(model.filters.length, 1);
+  const [filter] = model.filters;
+  assert.ok(Math.abs(filter.hz - 430) < 20);
+  assert.ok(Math.abs(filterMagnitude(filter.hz, filter, rate) - filter.gain) < 1e-8);
+  const taps = eqFir([filter], 4097, rate);
+  const mid = Math.floor(taps.length / 2);
+  const response = taps.reduce((sum, value, index) =>
+    sum + value * Math.cos(2 * Math.PI * (index - mid) * filter.hz / rate), 0);
+  assert.ok(Math.abs(20 * Math.log10(Math.abs(response)) - filter.gain) < 0.1);
+  assert.ok(taps.every((value, index) => Math.abs(value - taps[taps.length - index - 1]) < 1e-9));
+  const wav = new DataView(impulseWav(taps, rate));
+  assert.equal(wav.getUint16(20, true), 3);
+  assert.equal(wav.getUint32(24, true), rate);
+  assert.equal(wav.getUint32(40, true), taps.length * 4);
+  assert.equal(wav.getFloat32(44 + mid * 4, true), taps[mid]);
+});
+
+test('room decay estimates extrapolate a known tail and reject missing measurement data', () => {
+  const samples = new Float32Array(rate * 3);
+  samples.set(exampleImpulse(rate), rate / 10);
+  assert.equal(impulseOnset(samples), rate / 10);
+  const result = analyzeImpulse(samples, rate);
+  for (const value of [result.edt, result.t20, result.t30]) assert.ok(Math.abs(value - 1.1) < 0.04);
+  assert.ok(result.c80 > result.c50);
+  assert.throws(() => analyzeImpulse(new Float32Array(rate), rate), /silent/);
+  assert.throws(() => analyzeImpulse(samples, rate, samples.length - 128), /250 ms/);
+  const noise = new Float32Array(rate).fill(0.2);
+  assert.equal(analyzeImpulse(noise, rate).t20, null);
+});
+
+test('show CSV exports captured minute duration and calibrated energy levels', () => {
+  const show = { ...emptyBlock(), started: 0, ended: 0, rate, offset: 100, minutes: [], title: 'Fixture', source: 'Fixture input' };
+  logBlock(show, { samples: rate / 4, energy: [120, 120, 120], peaks: [0.2, 0.2, 0.2], clipped: false }, 60500);
+  assert.equal(showCsv(show), 'Minute start (UTC),Captured seconds,LAeq (dB SPL),LCeq (dB SPL),LZeq (dB SPL)\r\n1970-01-01T00:01:00.000Z,0.250,80.00,80.00,80.00');
 });
 

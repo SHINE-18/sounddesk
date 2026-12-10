@@ -1,5 +1,6 @@
 export interface Point { hz: number; db: number; phase: number }
 export interface Trace { name: string; points: Point[]; delayMs?: number; correlation?: number }
+export interface EqFilter { hz: number; gain: number; q: number }
 const tau = 2 * Math.PI;
 export const frequencyLabel = (hz: number) => hz >= 1000 ? `${+(hz / 1000).toFixed(2)}k` : String(Math.round(hz));
 const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
@@ -186,7 +187,7 @@ export function eqSuggestions(trace: Trace) {
     const p = interpolate(trace, hz);
     if (p) bands.push(p);
   }
-  const target = median(bands.map(p => p.db)), results: { hz: number; gain: number; q: number }[] = [];
+  const target = median(bands.map(p => p.db)), results: EqFilter[] = [];
   const peaks = bands.filter((p, i) => i > 0 && i + 1 < bands.length && p.db >= bands[i-1].db && p.db > bands[i+1].db && p.db - target >= 3);
   for (const p of peaks.sort((a, b) => b.db - a.db)) {
     if (results.some(r => Math.abs(Math.log2(r.hz / p.hz)) < 0.4)) continue;
@@ -198,6 +199,71 @@ export function eqSuggestions(trace: Trace) {
     if (results.length === 4) break;
   }
   return results;
+}
+
+export function modelEq(trace: Trace, tilt: number, low: number, high: number) {
+  if (!Number.isFinite(tilt) || !Number.isFinite(low) || !Number.isFinite(high) || low < 20 || high > 20000 || low >= high || trace.points.length < 3) return null;
+  const range = trace.points.filter(point => point.hz >= low && point.hz <= high);
+  const tiltAt = (hz: number) => tilt * Math.log2(hz / 1000);
+  const readings: Point[] = [];
+  for (let hz = low; hz <= high; hz *= 2 ** (1 / 12)) {
+    const point = interpolate(trace, hz);
+    if (point) readings.push(point);
+  }
+  if (readings.length < 8 || range.length < 3) return null;
+  const anchor = median(readings.map(p => p.db - tiltAt(p.hz)));
+  const target = (hz: number) => anchor + tiltAt(hz);
+  const residual = { ...trace, points: range.map(p => ({ ...p, db: p.db - target(p.hz) })) };
+  const filters = eqSuggestions(residual).filter(filter => filter.hz >= low && filter.hz <= high);
+  return { target, filters, readings };
+}
+
+export function filterMagnitude(hz: number, filter: EqFilter, rate: number) {
+  const a = 10 ** (filter.gain / 40);
+  const omega = tau * filter.hz / rate;
+  const alpha = Math.sin(omega) / (2 * filter.q);
+  const middle = -2 * Math.cos(omega);
+  const angle = tau * hz / rate;
+  const real = 2 * Math.cos(angle) + middle;
+  const imaginary = 2 * alpha * Math.sin(angle);
+  return 20 * Math.log10(Math.hypot(real, imaginary * a) / Math.hypot(real, imaginary / a));
+}
+
+export function eqFir(filters: EqFilter[], taps: number, rate: number) {
+  if (!Number.isInteger(taps) || taps < 3 || taps % 2 !== 1 || !Number.isFinite(rate) || rate <= 0 ||
+      filters.some(p => !Number.isFinite(p.hz) || p.hz <= 0 || p.hz >= rate / 2 ||
+        !Number.isFinite(p.gain) || !Number.isFinite(p.q) || p.q <= 0)) {
+    throw Error('Use an odd tap count and valid filters below half the sample rate.');
+  }
+  const size = 2 ** Math.ceil(Math.log2(taps * 4));
+  const real = new Float64Array(size);
+  const imaginary = new Float64Array(size);
+  for (let bin = 0; bin <= size / 2; bin++) {
+    const hz = bin * rate / size;
+    const db = filters.reduce((sum, filter) => sum + filterMagnitude(hz, filter, rate), 0);
+    real[bin] = 10 ** (db / 20);
+    if (bin > 0 && bin < size / 2) real[size - bin] = real[bin];
+  }
+  fft(real, imaginary, true);
+  const center = (taps - 1) / 2;
+  return Float32Array.from({ length: taps }, (_, index) => {
+    const window = 0.5 - 0.5 * Math.cos(tau * index / (taps - 1));
+    return window * real[(size + index - center) % size];
+  });
+}
+
+export function impulseWav(samples: Float32Array, rate: number) {
+  const view = new DataView(new ArrayBuffer(44 + samples.length * 4));
+  function tag(offset: number, value: string) {
+    for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
+  }
+  tag(0, 'RIFF'); view.setUint32(4, view.byteLength - 8, true); tag(8, 'WAVE');
+  tag(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 3, true);
+  view.setUint16(22, 1, true); view.setUint32(24, rate, true); view.setUint32(28, rate * 4, true);
+  view.setUint16(32, 4, true); view.setUint16(34, 32, true);
+  tag(36, 'data'); view.setUint32(40, samples.length * 4, true);
+  samples.forEach((sample, index) => view.setFloat32(44 + index * 4, sample, true));
+  return view.buffer;
 }
 
 export interface Ring { hz: number; cut: number; q: number; prominence: number }

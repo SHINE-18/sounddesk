@@ -1,0 +1,58 @@
+.tune-guide {
+  --tune-ink: var(--text);
+  --tune-muted: var(--text-secondary);
+  --tune-mint: var(--mint);
+  --tune-paper: var(--bg);
+  --tune-rule: var(--border);
+  background: var(--tune-paper);
+  color: var(--tune-ink);
+  padding-top: var(--nav-h, 64px);
+}
+.tune-guide h1, .tune-guide h2, .tune-guide h3, .tune-guide h4 {color: inherit; margin: 0; line-height: 1.14}
+.tune-guide :is(a, button, input):focus-visible {outline: 2px solid currentColor; outline-offset: 4px}
+.tune-guide__inner, .tune-guide__hero {width: min(1160px, calc(100% - 64px)); margin-inline: auto}
+.tune-guide__hero {display: grid; grid-template-columns: 1.45fr 1fr; align-items: center; gap: clamp(28px, 7vw, 100px); padding-block: clamp(44px, 8vw, 104px)}
+.tune-guide__eyebrow, .tune-guide__actions, .tune-guide__progress span {display: flex; align-items: center; gap: 9px}
+.tune-guide__eyebrow {color: var(--tune-muted); font-family: var(--font-mono); font-size: .86rem; margin-bottom: 18px}
+.tune-guide__hero h1 {font-size: clamp(2.35rem, 5.5vw, 5rem); max-width: 15ch; line-height: .99; letter-spacing: -.065em}
+.tune-guide__intro {max-width: 49ch; color: var(--tune-muted); font-size: 1.125rem; line-height: 1.65; margin-top: 22px}
+.tune-guide__actions {gap: 18px; flex-wrap: wrap; margin-top: 24px}
+.tune-guide__actions a, .tune-guide__step-actions a {color: inherit; text-decoration: underline; text-underline-offset: 4px; font-weight: 650}
+.tune-guide__actions .tune-guide__primary {background: var(--tune-ink); color: #fff; text-decoration: none; padding: 10px 14px; border-radius: 6px}
+.tune-guide__primary:focus-visible {outline-color: var(--tune-ink)!important}
+.tune-guide__setup {padding: 24px 26px; background: var(--surface); border-top: 3px solid var(--tune-ink)}
+.tune-guide__setup h2 {font-size: 1.25rem}
+.tune-guide__setup dl {margin: 0}
+.tune-guide__setup dl div {padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--tune-rule)}
+.tune-guide__setup dt {font-weight: 700}
+.tune-guide__setup dd {margin: 3px 0 0; color: var(--tune-muted); line-height: 1.48}
+.tune-guide__workflow {background: var(--dark-field); color: var(--dark-text); padding-block: 52px; scroll-margin-top: 72px}
+.tune-guide__workflow h2, .tune-guide__tools h2 {font-size: clamp(1.55rem, 3vw, 2.3rem); letter-spacing: -.04em}
+.tune-guide__choices {display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 28px}
+.tune-guide__choices button {min-height: 44px; border: 1px solid #567068; border-radius: 6px; background: transparent; padding: 8px 14px; color: inherit; font: inherit; cursor: pointer}
+.tune-guide__choices button[aria-pressed=true] {color: var(--tune-ink); background: var(--tune-mint); border-color: var(--tune-mint)}
+.tune-guide__progress, .tune-guide__tools-header {display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 14px}
+.tune-guide__progress h3 {font-size: 1.35rem}
+.tune-guide__progress span, .tune-guide__steps strong {color: var(--tune-mint)}
+.tune-guide__steps {padding: 0 0 0 28px; margin: 0}
+.tune-guide__steps li {border-block-start: 1px solid var(--dark-border); padding: 20px 0; padding-inline-start: 4px}
+.tune-guide__steps li::marker {color: var(--tune-mint); font-family: var(--font-mono); font-weight: 600}
+.tune-guide__steps li > div:first-child {max-width: 65ch}
+.tune-guide__steps h4 {font-size: 1.2rem}
+.tune-guide__steps p {color: var(--dark-muted); margin-top: 8px; line-height: 1.65; font-size: 1.0625rem}
+.tune-guide__step-actions {display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin-top: 6px}
+.tune-guide__step-actions :is(a, label) {display: inline-flex; align-items: center; min-height: 44px; gap: 8px}
+.tune-guide__step-actions input {width: 18px; height: 18px; accent-color: var(--tune-mint)}
+.tune-guide__tools {padding-block: 52px}
+.tune-guide__tools-header label {display: flex; align-items: center; gap: 10px; border: 1px solid #84988e; border-radius: 6px; padding: 0 10px; min-height: 44px; width: min(100%, 285px)}
+.tune-guide__tools-header input {min-width: 0; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; padding-block: 8px}
+.tune-guide__catalog {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 26px}
+.tune-guide__catalog a {display: block; color: inherit; text-decoration: none; border-top: 1px solid var(--tune-rule); padding: 16px 10px 16px 0}
+.tune-guide__catalog a:hover h3, .tune-guide__catalog a:focus-visible h3 {text-decoration: underline; text-underline-offset: 4px}
+.tune-guide__catalog h3 {font-size: 1.2rem}
+.tune-guide__catalog p {margin: 5px 0; line-height: 1.6; font-size: 1.0625rem}
+.tune-guide__catalog small {font-size: 0.9375rem; color: var(--tune-muted)}
+@media (max-width: 720px) {
+  .tune-guide__inner, .tune-guide__hero {width: calc(100% - 36px)}
+  .tune-guide__hero, .tune-guide__catalog {grid-template-columns: 1fr}
+}

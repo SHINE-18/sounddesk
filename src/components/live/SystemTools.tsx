@@ -71,3 +71,31 @@ export function Limiter() {
     <a className="lc-source" href="https://www.powersoft.com/en/faq" target="_blank" rel="noreferrer">Powersoft limiter reference ↗</a></section></div>;
 }
 
+export function FillDelay() {
+  const [mainPath, setMainPath] = useState('24');
+  const [fillPath, setFillPath] = useState('8');
+  const valid = [mainPath, fillPath].every(value => value.trim() !== '' && Number.isFinite(+value) && +value >= 0 && +value <= 500);
+  const difference = (+mainPath - +fillPath) * 1000 / SPEED_OF_SOUND_M;
+
+  return (
+    <div className="lc-two">
+      <section className="lc-panel lc-pad">
+        <h2>Fill delay planner</h2>
+        <p>Pick a seat where both speakers are audible. Measure the straight-line path from each speaker to that same seat.</p>
+        <div className="lc-actions lc-form">
+          <label className="lc-field">Main to listener (m)<input type="number" min="0" max="500" step="any" value={mainPath} onChange={event => setMainPath(event.target.value)} /></label>
+          <label className="lc-field">Fill to listener (m)<input type="number" min="0" max="500" step="any" value={fillPath} onChange={event => setFillPath(event.target.value)} /></label>
+        </div>
+      </section>
+      <section className="lc-panel lc-pad">
+        <h2>Predicted arrival match</h2>
+        <p role="status" className="lc-result">{!valid ? 'Enter both path lengths between 0 and 500 m.' : difference < -0.005
+          ? `The fill already arrives ${Math.abs(difference).toFixed(2)} ms later.`
+          : `Add ${Math.max(0, difference).toFixed(2)} ms to the fill.`}</p>
+        <p>{valid && difference < -0.005
+          ? 'A delay on the fill would move its arrival later. Check placement or whether delaying the earlier main is suitable for the rest of the audience.'
+          : 'This estimate uses 343 m/s. Check the actual arrival times at the seat with each speaker playing alone, then listen and verify at nearby seats.'}</p>
+      </section>
+    </div>
+  );
+}

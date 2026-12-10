@@ -371,7 +371,7 @@ export function AcousticsPlanner() {
 
         <div className="ms-box">
           <div className="ms-box__hdr">
-            <span className="ms-box__title" style={{ color: 'var(--ms-mint)' }}>Speaker &amp; Sub Architecture</span>
+            <span className="ms-box__title">Speaker &amp; Sub Architecture</span>
             {analysis.hasManualEdits && (
               <button className="btn btn--ghost btn--sm" style={{ padding: '3px 8px', fontSize: '0.68rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }} onClick={resetRoomManual}>
                 <RotateCcw size={12} /> Reset Auto
@@ -453,7 +453,7 @@ export function AcousticsPlanner() {
                   onChange={(e) => setAuralSource(e.target.value as 'vocal' | 'acoustic' | 'snare' | 'bass')}
                   style={{
                     background: 'var(--ms-bay)',
-                    color: '#F8FAFC',
+                    color: 'var(--ms-text)',
                     border: '1px solid var(--ms-border)',
                     borderRadius: '4px',
                     fontSize: '0.7rem',
@@ -652,7 +652,7 @@ export function AcousticsPlanner() {
                   {[...analysis.speakers, ...analysis.subs].map((b) => (
                     <tr key={b.id}>
                       <td>
-                        <strong style={{ color: '#F8FAFC' }}>{b.id}</strong>
+                        <strong style={{ color: 'var(--ms-text)' }}>{b.id}</strong>
                         <br />
                         <span style={{ fontSize: '0.7rem', color: 'var(--ms-sub)' }}>{b.role}</span>
                       </td>
@@ -682,7 +682,7 @@ export function AcousticsPlanner() {
 
           <div className="ms-box">
             <div className="ms-box__hdr">
-              <span className="ms-box__title" style={{ color: 'var(--ms-mint)' }}>Acoustic Treatment &amp; DSP Fixes <Info label="acoustic treatment and DSP">These are planning suggestions derived from the simplified room model. Test changes by listening and measurement; the calculated room modes do not automatically require EQ cuts.</Info></span>
+              <span className="ms-box__title">Acoustic Treatment &amp; DSP Fixes <Info label="acoustic treatment and DSP">These are planning suggestions derived from the simplified room model. Test changes by listening and measurement; the calculated room modes do not automatically require EQ cuts.</Info></span>
               <span className="ms-box__sub" id="cadRoomModesLbl">
                 {analysis.environment === 'indoor' ? `MODES: ${analysis.modes.L1}Hz (L) · ${analysis.modes.W1}Hz (W) · ${analysis.modes.H1}Hz (H)` : 'OPEN-AIR: INDOOR MODES NOT PREDICTIVE'}
               </span>

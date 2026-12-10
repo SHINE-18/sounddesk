@@ -14,13 +14,13 @@
   --bg:#080a0d;--panel:#0f1117;--panel2:#13161e;--border:#1a1f2e;
   --c1:#00e5ff;--c2:#ff6b35;--c3:#a855f7;--c4:#22c55e;--c5:#f59e0b;
   --c6:#f472b6;--c7:#34d399;--c8:#fb923c;--c9:#e879f9;
-  --text:#c0cce0;--muted:#3d4a60;--kb:#141824;--kr:#222840;
+  --text:#c8d9d0;--muted:#a3bcaf;--kb:#141824;--kr:#222840;
   --rv-c:#38bdf8;--dl-c:#f472b6;--ch-c:#34d399;--st-c:#fb923c;--sw-c:#e879f9;
   --ng-c:#ff4d6d;--ts-c:#ffd166;--mb-c:#06d6a0;--vh-c:#c77dff;
 }
 body.light{
-  --bg:#f0f2f5;--panel:#ffffff;--panel2:#e8eaf0;--border:#d0d5e0;
-  --text:#1a1f2e;--muted:#7a8599;--kb:#e0e4ef;--kr:#c8cedc;
+  --bg:#eef4ef;--panel:#f6faf6;--panel2:#e0ebe3;--border:#bfcfc5;
+  --text:#142822;--muted:#4e625a;--kb:#e0ebe3;--kr:#bfcfc5;
 }
 
 body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:8px;overflow-x:hidden;transition:background .3s,color .3s;}
@@ -470,16 +470,22 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 :root {
   --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace !important;
-  --bg: #090B10 !important;
-  --panel: #0E121A !important;
-  --panel2: #141A24 !important;
-  --border: #1E2738 !important;
-  --text-primary: #F1F5F9 !important;
-  --text-secondary: #94A3B8 !important;
-  --text-muted: #64748B !important;
-  --accent-cyan: #00D2E6 !important;
+  --bg: #132520;
+  --panel: #192e27;
+  --panel2: #213b31;
+  --border: #435b54;
+  --text-primary: #f0f6f2;
+  --text-secondary: #c8d9d0;
+  --text-muted: #9ab4a8;
+  --accent-cyan: #b2f1d8 !important;
   --accent-amber: #E89234 !important;
   --accent-green: #10B981 !important;
+}
+
+body.light {
+  --text-primary: #142822;
+  --text-secondary: #4e625a;
+  --text-muted: #52665d;
 }
 
 body {
@@ -498,7 +504,7 @@ body {
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
 }
 .mod:hover {
-  border-color: #2D3A50 !important;
+  border-color: #688575 !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
 }
 .mod.bypassed {

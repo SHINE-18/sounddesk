@@ -4,25 +4,25 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
-  --ms-bg:        #0D0E11;
-  --ms-panel:     #13151A;
-  --ms-card:      #181A21;
-  --ms-card-2:    #1E212A;
-  --ms-bay:       #090A0D;
-  --ms-border:    #232731;
-  --ms-border-hi: #343948;
+  --ms-bg:        var(--bg);
+  --ms-panel:     var(--surface);
+  --ms-card:      var(--card);
+  --ms-card-2:    var(--card-hover);
+  --ms-bay:       var(--surface);
+  --ms-border:    var(--border);
+  --ms-border-hi: var(--border-light);
 
-  --ms-mint:      #36B37E;
+  --ms-mint:      var(--accent);
   --ms-mint-dim:  rgba(54, 179, 126, 0.12);
-  --ms-gold:      #E09F3E;
-  --ms-gold-dim:  rgba(224, 159, 62, 0.14);
-  --ms-blue:      #5BA8E8;
-  --ms-red:       #DF4B5A;
+  --ms-gold:      var(--primary);
+  --ms-gold-dim:  color-mix(in srgb, var(--primary) 13%, transparent);
+  --ms-blue:      #265c72;
+  --ms-red:       var(--danger);
   --ms-red-dim:   rgba(223, 75, 90, 0.14);
 
-  --ms-text:      #F0F1F4;
-  --ms-sub:       #9EA4B2;
-  --ms-muted:     #6B7180;
+  --ms-text:      var(--text);
+  --ms-sub:       var(--text-secondary);
+  --ms-muted:     var(--muted);
 }
 
 /* ── Compact Studio Console Control Strip ── */
@@ -39,6 +39,8 @@
   gap: 16px;
   flex-wrap: wrap;
 }
+
+.ms-toolbar h1 { font-size: clamp(2rem, 4vw, 3.55rem); letter-spacing: -.055em; }
 
 .ms-toolbar h1 {
   font-size: 1.5rem;
@@ -87,7 +89,7 @@
   position: sticky;
   top: 54px;
   z-index: 90;
-  background: rgba(13, 14, 17, 0.96);
+  background: var(--bg);
   border-bottom: 1px solid var(--ms-border);
 }
 
@@ -272,14 +274,14 @@
   border-radius: 4px;
   border: none;
   background: var(--ms-gold);
-  color: #0B0C0E;
+  color: var(--dark-text);
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
 }
 
-.play-fab:hover { background: #EAA948; }
+.play-fab:hover { background: var(--primary-dim); }
 .play-fab.playing {
   background: var(--ms-red);
   color: #FFFFFF;
@@ -314,7 +316,7 @@
 
 .eq-canvas-wrap {
   position: relative;
-  background: var(--ms-bay);
+  background: var(--dark-field);
   border-bottom: 1px solid var(--ms-border);
 }
 
@@ -387,7 +389,7 @@
 .cb-row {
   padding: 10px 0 10px 12px;
   border-left: 2px solid var(--ms-border);
-  border-top: 1px solid rgba(35, 39, 49, 0.7);
+  border-top: 1px solid var(--border);
 }
 
 .cb-row:first-child { border-top: none; padding-top: 4px; }
@@ -596,6 +598,90 @@
   max-width: 100%;
 }
 
+.cad-workspace .ms-box {
+  border-color: var(--ms-border-hi);
+}
+
+.cad-workspace :is(.ms-box__hdr, .cad-viewport-hdr, .cad-telemetry) {
+  background: var(--dark-field);
+  border-color: var(--dark-border);
+  color: var(--dark-text);
+}
+
+.cad-workspace .ms-box__title {
+  color: var(--dark-text);
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+}
+
+.cad-workspace :is(.ms-box__sub, .cad-inventory__intro, .cad-stat__lbl, .cad-stat__note) {
+  color: var(--dark-muted);
+}
+
+.cad-workspace .cad-inventory__intro {
+  font-size: 1rem;
+}
+
+.cad-workspace :is(.ms-box__hdr, .cad-viewport-hdr) .btn {
+  color: var(--dark-text);
+  border-color: var(--dark-muted);
+}
+
+.cad-workspace :is(.ms-box__hdr, .cad-viewport-hdr) .btn:hover {
+  background: var(--dark-surface);
+  border-color: var(--mint);
+}
+
+.cad-workspace :is(.ms-box__hdr, .cad-viewport-hdr, .cad-telemetry) :focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+.cad-workspace :is(.ms-box__hdr, .cad-telemetry) .cad-info summary {
+  color: var(--mint);
+  border-color: currentColor;
+}
+
+.cad-workspace .cad-view-tabs {
+  max-width: 100%;
+  flex-wrap: wrap;
+  background: var(--dark-surface);
+  border-color: var(--dark-border);
+}
+
+.cad-workspace .cad-view-btn {
+  color: var(--dark-text);
+}
+
+.cad-workspace .cad-view-btn.active {
+  background: var(--mint);
+  color: var(--ms-text);
+}
+
+.cad-workspace .cad-stat {
+  border-color: var(--dark-border);
+}
+
+.cad-workspace .cad-stat__note {
+  font-size: 0.875rem;
+}
+
+.cad-workspace .cad-equipment {
+  background: var(--ms-card);
+  border-color: var(--ms-border-hi);
+}
+
+.cad-workspace :is(.cad-field input[type="number"], .cad-field select, .cad-equipment__fields input, .cad-equipment__fields select) {
+  background: var(--bg);
+  border-color: var(--ms-border-hi);
+  min-height: 38px;
+}
+
+.cad-workspace :is(.cad-field, .cad-equipment__fields) :is(input, select):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
 .cad-preset-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -708,7 +794,7 @@
 .cad-chip-cb input { accent-color: var(--ms-gold); cursor: pointer; }
 
 .cad-canvas-shell {
-  background: #06080C;
+  background: var(--dark-field);
   border: 1px solid var(--ms-border);
   border-radius: 6px;
   overflow: hidden;
@@ -813,11 +899,11 @@
 }
 
 .cad-info { display:inline-block; position:relative; vertical-align:middle; text-transform:none; letter-spacing:normal; }
-.cad-info summary { display:grid; place-items:center; width:19px; height:19px; border:1px solid #627584; border-radius:50%; color:#b7c8d2; font:700 12px var(--font-body); cursor:pointer; list-style:none; }
+.cad-info summary { display:grid; place-items:center; width:19px; height:19px; border:1px solid #627584; border-radius:50%; color:var(--primary); font:700 12px var(--font-body); cursor:pointer; list-style:none; }
 .cad-info summary::-webkit-details-marker { display:none; }
 .cad-info summary:focus-visible { outline:2px solid var(--ms-gold); outline-offset:2px; }
 .cad-info[open] { z-index:5; }
-.cad-info > div { position:absolute; top:25px; left:0; width:min(280px,75vw); padding:12px; border:1px solid #506375; border-radius:6px; background:#17212b; box-shadow:0 8px 24px #0009; color:#e0e8ee; font:400 0.8rem/1.5 var(--font-body); }
+.cad-info > div { position:absolute; top:25px; left:0; width:min(280px,75vw); padding:12px; border:1px solid #506375; border-radius:6px; background:var(--dark-field); box-shadow:0 8px 24px #0009; color:var(--dark-text); font:400 0.8rem/1.5 var(--font-body); }
 .cad-inventory { margin-top:16px; }
 .cad-inventory__intro,.cad-inventory__note,.cad-inventory__empty { color:var(--ms-sub); font-size:.8rem; line-height:1.5; }
 .cad-inventory__intro { margin:4px 0 0; }

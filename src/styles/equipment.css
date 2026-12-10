@@ -15,6 +15,8 @@
   color: var(--text-secondary);
 }
 
+.eqp-hero h1 { font-size: clamp(2.3rem, 5vw, 4rem); letter-spacing: -.055em; }
+
 /* --- Tier Tabs --- */
 .eqp-tabs-wrap {
   display: flex;
@@ -143,7 +145,7 @@
 }
 
 .gear-card__why {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--surface);
   border-left: 2px solid var(--accent);
   padding: 8px 12px;
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
@@ -211,7 +213,7 @@
 }
 
 .quiz-option-btn.selected {
-  background: rgba(224, 159, 62, 0.14);
+  background: var(--card-hover);
   border-color: var(--primary);
   color: var(--primary);
   font-weight: 600;
@@ -275,7 +277,7 @@
 }
 
 .maint-card__desc {
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: var(--text-secondary);
   line-height: 1.6;
 }

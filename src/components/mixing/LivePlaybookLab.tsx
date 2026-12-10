@@ -60,7 +60,7 @@ export function LivePlaybookLab() {
               {OWNERSHIP_ROWS.map((r) => (
                 <tr key={r.band}>
                   <td style={{ fontFamily: 'var(--font-mono)', color: 'var(--ms-gold)', fontWeight: 700 }}>{r.band}</td>
-                  <td style={{ color: '#F8FAFC', fontWeight: 600 }}>{r.owner}</td>
+                  <td style={{ color: 'var(--ms-text)', fontWeight: 600 }}>{r.owner}</td>
                   <td style={{ color: 'var(--ms-red)' }}>{r.cut}</td>
                   <td style={{ color: 'var(--ms-sub)' }}>{r.why}</td>
                 </tr>

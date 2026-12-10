@@ -18,6 +18,7 @@ export function Footer() {
           <Link to="/room" className="footer__link">{t('nav.room')}</Link>
           <Link to="/challenges" className="footer__link">{t('nav.challenges')}</Link>
           <Link to="/measure" className="footer__link">{t('nav.measure')}</Link>
+          <Link to="/tuning-guide" className="footer__link">{t('nav.tuningGuide')}</Link>
         </div>
       </div>
     </footer>

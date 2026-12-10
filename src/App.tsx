@@ -8,6 +8,7 @@ import MixerPage from './mixer-ui/MixerPage';
 import RoomPage from './room-sim/RoomPage';
 import ChallengesPage from './challenges/ChallengesPage';
 import MeasurePage from './pages/MeasurePage';
+import TuningGuidePage from './pages/TuningGuidePage';
 import { EquipmentPage } from './pages/EquipmentPage';
 import { MixingStationPage } from './pages/MixingStationPage';
 import { SignalFlowPage } from './pages/SignalFlowPage';
@@ -46,6 +47,7 @@ export function App() {
         <Route path="/room" element={<RoomPage />} />
         <Route path="/challenges" element={<ChallengesPage />} />
         <Route path="/measure" element={<MeasurePage />} />
+        <Route path="/tuning-guide" element={<TuningGuidePage />} />
         <Route path="/live-sound" element={<MeasurePage />} />
         <Route path="/studio" element={<Navigate to="/" replace />} />
         <Route path="/mixing-station" element={<MixingStationPage />} />

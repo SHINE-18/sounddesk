@@ -15,6 +15,7 @@ export const en = {
     homeAria: 'SoundDesk Home',
     menuToggle: 'Toggle navigation menu',
     guides: 'Guides',
+    tuningGuide: 'Tuning guide',
   },
   common: {
     headphonesNotice: 'Use headphones for accurate EQ, compression, and hall listening.',

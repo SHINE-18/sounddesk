@@ -3,6 +3,7 @@ export interface Minute { at: number; samples: number; energy: number[] }
 export interface Show extends MeterBlock {
   title: string; started: number; ended: number; rate: number; offset: number | null;
   source: string; minutes: Minute[];
+  microphonePosition?: string;
 }
 export const energyDb = (energy: number, samples: number) => 10 * Math.log10(energy / samples);
 export const peakDb = (peak: number) => 20 * Math.log10(peak);
@@ -40,4 +41,18 @@ export function loadShows(): Show[] {
   } catch { return []; }
 }
 export function saveShow(show: Show) { localStorage.setItem('sounddesk.show.' + show.started, JSON.stringify(show)); }
+
+export function showCsv(show: Show) {
+  const unit = show.offset === null ? 'dBFS' : 'dB SPL';
+  const header = ['Minute start (UTC)', 'Captured seconds', ...['A', 'C', 'Z'].map(weight => `L${weight}eq (${unit})`)];
+  const rows = show.minutes.map(minute => [
+    new Date(show.started + minute.at * 60000).toISOString(),
+    (minute.samples / show.rate).toFixed(3),
+    ...minute.energy.map(energy => {
+      const value = energyDb(energy, minute.samples) + (show.offset ?? 0);
+      return Number.isFinite(value) ? value.toFixed(2) : '';
+    }),
+  ]);
+  return [header, ...rows].map(row => row.join(',')).join('\r\n');
+}
 

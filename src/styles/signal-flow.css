@@ -15,6 +15,8 @@
   color: var(--text-secondary);
 }
 
+.sf-hero h1 { font-size: clamp(2.3rem, 5vw, 4rem); letter-spacing: -.055em; }
+
 /* --- Tier Selector Cards --- */
 .tier-card {
   background: var(--card);
@@ -64,7 +66,7 @@
 }
 
 .tier-card__desc {
-  font-size: 0.8125rem;
+  font-size: 1rem;
   color: var(--text-secondary);
   line-height: 1.6;
 }
@@ -770,9 +772,9 @@
 
 .tier-card__desc {
   margin: 6px 0 0;
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: var(--text-secondary);
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 .sf-inspector {
@@ -812,6 +814,8 @@
   color: var(--text-secondary);
   margin: 0 0 var(--sp-3);
   max-width: 72ch;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
 .sf-inspector__specs {

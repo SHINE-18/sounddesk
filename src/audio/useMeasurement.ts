@@ -152,10 +152,10 @@ export function useMeasurement() {
     if (!Number.isFinite(z) || z < -90 || block.clipped) throw Error('A steady, unclipped calibration signal is required.');
     setOffset(reference - z); total.current = emptyBlock(); setMeter(null);
   }
-  function beginShow(title: string) {
+  function beginShow(title: string, microphonePosition: string) {
     if (!input.current || currentShow.current) return;
     const now = Date.now();
-    const show: Show = { ...emptyBlock(), title: title.trim() || 'Untitled show', started: now, ended: now, source: input.current.name, offset, rate: input.current.context.sampleRate, minutes: [] };
+    const show: Show = { ...emptyBlock(), title: title.trim() || 'Untitled show', started: now, ended: now, source: input.current.name, offset, rate: input.current.context.sampleRate, minutes: [], microphonePosition: microphonePosition.trim() };
     history.current = [show, ...history.current]; currentShow.current = show;
     setShows([...history.current]); setRecording(true);
   }

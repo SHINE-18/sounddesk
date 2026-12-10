@@ -59,7 +59,7 @@ export function Spectrum({ desk }: { desk: Measurement }) {
         history.current.unshift(snapshot);
         if (history.current.length > rows) history.current.pop();
       }
-      context.fillStyle = '#0e151c'; context.fillRect(0, 0, w, h);
+      context.fillStyle = '#132520'; context.fillRect(0, 0, w, h);
       context.font = '10px Consolas, monospace'; context.lineWidth = 1;
       if (view !== 'RTA') {
         const data = hctx.createImageData(columns, rows);
@@ -99,7 +99,7 @@ export function Spectrum({ desk }: { desk: Measurement }) {
     const timer = live ? window.setInterval(() => paint(true), 250) : undefined;
     return () => { observer.disconnect(); clearInterval(timer); };
   }, [live, rate, bins, view]);
-  return <section className="lc-panel lc-spectrum">
+  return <section id="spectrum" className="lc-panel lc-spectrum">
     <div className="lc-panel-head"><div><span className="lc-kicker"><Activity size={13}/> Frequency domain</span><h2>Spectrum analyzer</h2></div>
       <button className="lc-icon-btn" disabled={!live} aria-label={frozen ? 'Resume display' : 'Freeze display'} title={frozen ? 'Resume display' : 'Freeze display'} onClick={() => setFrozen(!frozen)}>{frozen ? <Play size={15}/> : <Pause size={15}/>}</button></div>
     <div className="lc-scope-tools"><div className="lc-segment">{(['Both','RTA','Spectrogram'] as const).map(v => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{v}</button>)}</div><span className="lc-key"><i/> {live ? frozen ? 'Frozen' : 'Input' : 'Example trace'}</span></div>
