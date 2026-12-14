@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Ear, Mic, Sparkles } from 'lucide-react';
+import { ArrowRight, Ear, Mic } from 'lucide-react';
 import { StudioAudioNoticeBar } from '../components/StudioAudioNoticeBar';
 import { LivePlaybookLab } from '../components/mixing/LivePlaybookLab';
 import { PivotQuizLab } from '../components/mixing/PivotQuizLab';
@@ -39,7 +39,7 @@ export default function ChallengesPage() {
           </div>
         </header>
 
-        <section className="practice-bench">
+        <section id="drills" className="practice-bench">
           <div className="practice-bench__head">
             <h2>{t('challenges.activeDrillsTitle')}</h2>
             <div className="practice-bench__tabs">
@@ -76,10 +76,7 @@ export default function ChallengesPage() {
         <section className="challenge-roadmap">
           <div className="challenge-roadmap__head">
             <h2>{t('challenges.roadmapTitle')}</h2>
-            <span className="lesson-badge lesson-badge--amber">
-              <Sparkles size={12} aria-hidden="true" />
-              {t('challenges.comingInPhase4')}
-            </span>
+
           </div>
 
           <div className="challenge-grid">
@@ -92,9 +89,16 @@ export default function ChallengesPage() {
                 <p>{t(`challenges.items.${item.key}.desc`)}</p>
                 <div className="challenge-card__foot">
                   <span>{t(`challenges.items.${item.key}.status`)}</span>
-                  <Link to={item.route} className="challenge-card__link">
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </Link>
+                  {item.key==='ringOutMic'?
+                    <button type="button" className="btn btn--ghost btn--sm" onClick={()=>{
+                      trainerAudio.stopAll();
+                      setDrill('ringout');
+                      document.getElementById('drills')?.scrollIntoView();
+                    }}>Open drill <ArrowRight size={14}/></button>:
+                    <Link to={item.route} className="challenge-card__link" aria-label={t(`challenges.items.${item.key}.title`)}>
+                      {item.route==='/mixer'?'Open mixer':'Open planner'} <ArrowRight size={14}/>
+                    </Link>}
+
                 </div>
               </article>
             ))}

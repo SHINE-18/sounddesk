@@ -1,5 +1,5 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Play, Square, RotateCcw } from 'lucide-react';
 import { Dial } from '../components/Dial';
 import { soundDeskAudio } from '../audio-engine/audioEngine';
@@ -40,7 +40,10 @@ function Curve({strip,rate}:{strip:Strip; rate:number}) {
 }
 
 export default function AnalogPage() {
-  const [mode,setMode] = useState('mix');
+  const [params,setParams]=useSearchParams();
+  const choice=params.get('practice') ?? '';
+  const mode=['ear','gain','compress','voice','save'].includes(choice)?choice:'mix';
+  const lesson=params.get('from')==='lessons';
   const [question,listen] = useState<Question>();
   const [reduction,setReduction] = useState<number[]>([]);
   const [vocal,setVocal] = useState<AudioBuffer|null>(null);
@@ -72,7 +75,11 @@ export default function AnalogPage() {
     const unregister = soundDeskAudio.registerPauseHandler('analog',stop);
     return () => { unregister(); stop(); };
   },[]);
-  useEffect(() => { engine.current?.update(quiz?flatBand:strips,question); },[quiz,strips,status,question]);
+  useEffect(()=>{
+    stop();
+    listen(undefined);
+  },[quiz]);
+  useEffect(() => { engine.current?.update(quiz?flatBand:strips,quiz?question:undefined); },[quiz,strips,status,question]);
   useEffect(() => {
     if (status !== 'playing') return;
     const timer = window.setInterval(() => {
@@ -113,7 +120,9 @@ export default function AnalogPage() {
   }
   const playing = status==='playing';
   return <main className="page-shell analog">
-    <header><h1>Analog mixer</h1><Link to="/mixer">Multitrack mixer →</Link></header>
+    <header><h1>Analog mixer</h1>
+      {lesson?<Link to="/learn">← Return to lesson</Link>:<Link to="/mixer">Multitrack mixer →</Link>}
+    </header>
     <details><summary>First mix · Drag up or down, or use arrow keys</summary>
       <ol>
         <li>Start at low volume. Play the loop and set Gain so peaks stay below 0 dBFS.</li>
@@ -127,8 +136,9 @@ export default function AnalogPage() {
       <div className="an-practice">
         <select aria-label="Practice mode" value={mode} onChange={e=>{
           const next=e.target.value;
-          if(quiz||next==='ear'){stop();listen(undefined);}
-          setMode(next);
+          const search=new URLSearchParams(params);
+          search.set('practice',next);
+          setParams(search,{replace:true,preventScrollReset:true});
         }}>
           <option value="mix">Free mix</option>
           <option value="ear">Guess the frequency</option>
@@ -137,7 +147,7 @@ export default function AnalogPage() {
           <option value="compress">Compressor</option>
           <option value="save">Save &amp; compare</option>
         </select>
-        {mode==='mix' && <span>Choose a practice mode or mix freely.</span>}
+        {mode==='mix' && <span>{lesson?'Play the loop, cut Mid by 3 dB and sweep around 300 Hz.':'Choose a practice mode or mix freely.'}</span>}
         {quiz && <EarGame playing={playing} listen={listen}/>}
         {mode==='gain' && <GainDrill playing={playing} name={names[selected]} peak={raw[selected]??-Infinity} gain={strip.gain}/>}
         {mode==='voice' && <VocalInput duration={vocal?.duration} stop={stop} load={loadVoice} busy={setBusy}/>}

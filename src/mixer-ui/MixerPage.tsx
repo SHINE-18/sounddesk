@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft,
-  ArrowRight,
   Columns,
   Layers,
   Pause,
@@ -167,14 +165,7 @@ export default function MixerPage() {
                 {t('trackView.viewToggleTrack')}
               </button>
             </div>
-            <Link to="/learn" className="btn btn--ghost btn--sm">
-              <ArrowLeft size={14} aria-hidden="true" />
-              {t('mixer.goBackLearn')}
-            </Link>
-            <Link to="/room" className="btn btn--outline btn--sm">
-              {t('mixer.nextStepRoom')}
-              <ArrowRight size={14} aria-hidden="true" />
-            </Link>
+            {mixerPromptLessonId && <Link to="/learn" className="btn btn--ghost btn--sm">Return to lesson</Link>}
           </div>
         </header>
 

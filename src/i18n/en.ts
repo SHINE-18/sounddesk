@@ -19,8 +19,8 @@ export const en = {
   },
   common: {
     headphonesNotice: 'Start at low volume. Headphones recommended.',
-    audioLockedBanner: 'Browser audio stays paused until you press Play or Enable Studio Audio.',
-    unlockAudio: 'Enable Studio Audio',
+    audioLockedBanner: 'Browser audio stays paused until you press Play or Enable audio.',
+    unlockAudio: 'Enable audio',
     audioReady: 'Audio ready',
     audioPausedHidden: 'Audio paused automatically when tab lost focus.',
     sessionSaved: 'Session saved',
@@ -78,9 +78,9 @@ export const en = {
     referenceLinksLabel: 'Extra team references:',
   },
   learn: {
-    title: 'Guided Audio Curriculum',
+    title: 'Guided lessons',
     subtitle:
-      'Work through these four short modules in order. Each lesson connects directly to the Mixer so your ears lock in what the controls do.',
+      'Choose a lesson, then try what you hear on the mixer.',
     progressSummary: '{done} of {total} lessons completed',
     durationLabel: '{minutes} min',
     stepLabel: 'Lesson {order}',
@@ -163,20 +163,20 @@ export const en = {
     },
   },
   mixer: {
-    workspaceTitle: 'Digital Mixing Workspace',
+    workspaceTitle: 'Multitrack mixer',
     lessonBanner: 'Practicing: {lessonTitle} — {takeaway}',
     clearLessonBanner: 'Dismiss lesson prompt',
     trackPersistenceInfo:
-      'Shared AudioContext active — loaded audio stays ready when visiting Learn or Room.',
+      'Your mix stays available while you move between pages. Playback stops when you leave.',
     phase2RoadHint:
       'Console controls currently run the practice track deck. Full 8–16 channel multi-track strips open in the upcoming mixer upgrade.',
     nextStepRoom: 'Hear it in your Hall (Room)',
     goBackLearn: 'Back to Learn',
   },
   room: {
-    workspaceTitle: 'Hall Acoustics & Speaker Planner',
+    workspaceTitle: 'Room planner',
     workspaceSubtitle:
-      'Model dimensions, Indian hall concrete/tile surfaces, beams, and loudspeaker placement. Connected RT60 + crowd convolver arrives in Phase 3.',
+      'Set the room size, choose surfaces and place your speakers.',
     sharedStateHint: 'Room layout & presets save automatically to your browser session.',
     goToMeasure: 'Need live measurement? Open Measure a real room',
     goToMixer: 'Back to Mixer',
@@ -184,36 +184,36 @@ export const en = {
   challenges: {
     title: 'Church Sound Challenges',
     subtitle:
-      'Train real problem-solving skills before Sunday service. Use the active ear drills today while scored multitrack hall challenges roll out in Phase 4.',
+      'Practice spotting feedback and identifying frequencies.',
     activeDrillsTitle: 'Ready to practice now',
-    roadmapTitle: 'Scenario challenges (Phase 4 rollout)',
+    roadmapTitle: 'More ways to practice',
     comingInPhase4: 'Phase 4 scoring engine',
-    launchPivotBtn: 'Open 9-Band Pivot Challenge',
-    launchRingoutBtn: 'Launch Feedback Ring-Out Drill',
+    launchPivotBtn: 'Frequency quiz',
+    launchRingoutBtn: 'Feedback drill',
     items: {
       muddyVocal: {
         title: 'Fix the muddy vocal',
         tag: 'EQ & HPF',
         desc: 'Clear 250–350 Hz warmth buildup when worship piano and a warm condenser vocal fight for the same space.',
-        status: 'Practice manually in Mixer right now · auto-scoring in Phase 4',
+        status: 'Vocal EQ',
       },
       ringOutMic: {
         title: 'Ring out the mic',
         tag: 'Feedback control',
         desc: 'Hear which frequency starts howling first in an empty concrete hall and pull only the offending narrow band.',
-        status: 'Interactive ring simulator available below',
+        status: 'Ring simulator',
       },
       fullHallMix: {
         title: 'Mix it for a full hall',
         tag: 'Audience shift',
         desc: 'Balance clarity for a bright empty room during rehearsal, then adjust when 300 people absorb high frequencies.',
-        status: 'Room + Mixer link arrives in Phase 3 / scored in Phase 4',
+        status: 'Audience settings',
       },
       lowCostEcho: {
         title: 'Reduce echo with low-cost fixes',
         tag: 'Room treatment',
         desc: 'Compare bare painted plaster and marble tiles against heavy side curtains, stage carpet, and tilted speaker aiming.',
-        status: 'Preview treatment surfaces in Room · A/B audio in Phase 3–4',
+        status: 'Room surfaces',
       },
     },
   },

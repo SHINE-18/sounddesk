@@ -9,6 +9,7 @@ import {
   Sliders,
 } from 'lucide-react';
 import { StudioAudioNoticeBar } from '../components/StudioAudioNoticeBar';
+import { exercises } from '../navigation';
 import { FREE_TRACKS } from '../audio/freeTracks';
 import { trainerAudio } from '../audio/trainerEngine';
 import { InstrumentLab } from '../components/mixing/InstrumentLab';
@@ -47,6 +48,7 @@ export default function LearnWorkflowPage() {
   const currentIdx = Math.max(0, ORDERED_LESSON_IDS.indexOf(activeLessonId));
   const nextLessonId = ORDERED_LESSON_IDS[currentIdx + 1] ?? null;
 
+  const exercise = exercises[activeLessonId];
   const isCompleted = completedLessons.includes(activeLessonId);
   const recTrackId = LESSON_RECOMMENDED_TRACK[activeLessonId];
   const recTrack = FREE_TRACKS.find((tr) => tr.id === recTrackId);
@@ -87,6 +89,10 @@ export default function LearnWorkflowPage() {
           </div>
         </header>
 
+        <select className="lesson-picker" aria-label="Choose lesson" value={activeLessonId}
+          onChange={event=>setActiveLessonId(event.target.value as LessonId)}>
+          {ORDERED_LESSON_IDS.map((id,i)=><option key={id} value={id}>{i+1}. {t(`learn.lessons.${id}.title` as TranslationKey)}{completedLessons.includes(id)?' ✓':''}</option>)}
+        </select>
         <div className="learn-layout">
           <aside className="learn-rail" aria-label={t('nav.learn')}>
             {ORDERED_LESSON_IDS.map((lessonId) => {
@@ -133,7 +139,7 @@ export default function LearnWorkflowPage() {
             </div>
           </aside>
 
-          <section className="lesson-detail-card">
+          <section className="lesson-detail-card" id="current-lesson" tabIndex={-1}>
             <div className="lesson-detail-card__head">
               <div className="lesson-detail-card__badges">
                 <span className="lesson-badge lesson-badge--amber">
@@ -177,13 +183,14 @@ export default function LearnWorkflowPage() {
             </div>
 
             <div className="lesson-actions">
+              <Link to={`/analog?practice=${exercise.mode}&from=lessons`} className="btn btn--primary">{exercise.label} <ArrowRight size={15}/></Link>
               <button
                 type="button"
-                className="btn btn--primary"
+                className="btn btn--outline"
                 onClick={() => handleTryOnMixer(activeLessonId)}
               >
                 <Sliders size={15} aria-hidden="true" />
-                {t('learn.tryOnMixer')}
+                Multitrack practice
                 <ArrowRight size={15} aria-hidden="true" />
               </button>
 
@@ -200,7 +207,12 @@ export default function LearnWorkflowPage() {
                 <button
                   type="button"
                   className="btn btn--ghost btn--sm"
-                  onClick={() => setActiveLessonId(nextLessonId)}
+                  onClick={() => {
+                    setActiveLessonId(nextLessonId);
+                    const lesson=document.getElementById('current-lesson');
+                    lesson?.focus({preventScroll:true});
+                    lesson?.scrollIntoView({block:'start'});
+                  }}
                 >
                   {t('learn.nextLessonHint', {
                     title: t(`learn.lessons.${nextLessonId}.title` as TranslationKey),
@@ -210,17 +222,17 @@ export default function LearnWorkflowPage() {
             </div>
 
             {recTrack && (
-              <div className="lesson-track-hint">
+              <details className="lesson-track-hint"><summary>Suggested track</summary>
                 <strong>{recTrack.title}</strong> ({recTrack.focusTag}) — {recTrack.mixTip}
-              </div>
+              </details>
             )}
           </section>
         </div>
 
-        <section className="practice-bench">
+        <details className="practice-bench" onToggle={event=>{if(!event.currentTarget.open)trainerAudio.stopAll();}}>
+          <summary>{t('learn.practiceHeading')}</summary>
           <div className="practice-bench__head">
             <div>
-              <h2>{t('learn.practiceHeading')}</h2>
               <p>{t('learn.practiceDesc')}</p>
             </div>
             <div className="practice-bench__tabs">
@@ -262,7 +274,7 @@ export default function LearnWorkflowPage() {
             {practiceTab === 'pivots' && <PivotQuizLab />}
             {practiceTab === 'reference' && <ReferenceBenchLab />}
           </div>
-        </section>
+        </details>
       </div>
     </main>
   );

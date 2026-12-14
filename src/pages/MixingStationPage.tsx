@@ -47,7 +47,7 @@ export function MixingStationPage() {
         <div className="container">
           <div className="ms-toolbar__row">
             <div>
-              <h1>Mixing Learning Studio</h1>
+              <h1>Practice studio</h1>
               <p className="ms-toolbar__lead">
                 Mix a practice track, train your ears and plan loudspeaker coverage.
               </p>
@@ -83,19 +83,11 @@ export function MixingStationPage() {
 
       <div className="ms-nav-strip">
         <div className="container">
-          <div className="ms-nav-tabs" role="group" aria-label="Studio modules">
-            {MODULES.map((m) => (
-              <button
-                key={m.id}
-                className={`ms-nav-tab${activeModule === m.id ? ' active' : ''}`}
-                aria-pressed={activeModule === m.id}
-                data-mod={m.id}
-                onClick={() => switchModule(m.id)}
-              >
-                <span className="ms-nav-tab__num">{m.num}</span> {m.label}
-              </button>
-            ))}
-          </div>
+          <label className="studio-module">Practice tool
+            <select value={activeModule} onChange={e=>switchModule(e.target.value as StationModuleId)}>
+              {MODULES.map(m=><option key={m.id} value={m.id}>{m.label}</option>)}
+            </select>
+          </label>
         </div>
       </div>
 

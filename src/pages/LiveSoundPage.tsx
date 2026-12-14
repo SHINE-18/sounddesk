@@ -42,12 +42,14 @@ function Calibration({desk}:{desk:Measurement}) {
 export function LiveSoundPage() {
   const desk=useMeasurement(), [device,setDevice]=useState(''),[setup,setSetup]=useState(false),[cal,setCal]=useState(false);
   const [params] = useSearchParams();
+  const lab=params.get('mode')==='beginner' && params.get('tool')==='alignment';
   const { pathname, hash } = useLocation();
   const navigate = useNavigate();
   const tab = measureTools.find(tool => tool === params.get('tool')) ?? 'monitor';
   function setTab(tool: MeasureTool) {
     if (tool === tab) return;
     const next = new URLSearchParams(params);
+    next.delete('mode');
     if (tool === 'monitor') next.delete('tool');
     else next.set('tool', tool);
     navigate({ pathname, search: next.toString() });
@@ -58,18 +60,31 @@ export function LiveSoundPage() {
     return () => cancelAnimationFrame(frame);
   }, [hash, tab]);
   const live=desk.status==='live', starting=desk.status==='starting';
-  useEffect(()=>{ const title=document.title; document.title='Live Sound Console · SoundDesk'; return ()=>{document.title=title;}; },[]);
   function openCalibration() {
     setCal(true); requestAnimationFrame(()=>document.getElementById('lc-calibration')?.scrollIntoView({block:'center',behavior:'smooth'}));
   }
   return <main className="lc"><div className="lc-shell">
-    <header className="lc-hero"><div><div className="lc-overline"><span className="lc-brand-line"/> Front of house</div><h1>Live sound console<span>.</span></h1><p>Measure the room, align your system and log the show.</p></div>
-    <div className="lc-hero-actions"><Link className="lc-btn" to={pathname+'?tool=alignment&mode=beginner#tuning-modes'}>Virtual tuning lab</Link><Link to="/tuning-guide" className="lc-btn">Tuning guide</Link><button className="lc-btn lc-primary" onClick={()=>{if(live || starting)desk.stop();else void desk.start(device);}}>{live || starting?<Square size={15}/>:<Mic size={16}/>} {live?'Disconnect':starting?'Cancel connection':'Connect input'}</button>
-    <button className="lc-btn lc-setup" aria-expanded={setup} aria-label="Input settings" title="Input settings" onClick={()=>setSetup(!setup)}><Settings2 size={17}/></button></div></header>
-    {setup && <section className="lc-settings lc-panel"><label className="lc-field">Audio input<select value={device} disabled={live||starting} onChange={e=>setDevice(e.target.value)}><option value="">System default microphone</option>{desk.devices.filter(d=>d.deviceId && d.deviceId!=='default').map((d,i)=><option key={d.deviceId} value={d.deviceId}>{d.label||`Input ${i+1}`}</option>)}</select></label><p>Mono uses channel one. Stereo uses left for the reference and right for the measurement. Disconnect to change devices.</p></section>}
+    <header className="lc-hero">
+      <h1>{lab?'Room tuning':'Live measurements'}</h1>
+      <div className="lc-hero-actions">
+        <Link to="/tuning-guide" className="lc-btn">Tuning guide</Link>
+        {(!lab || live || starting) && <><button className="lc-btn lc-primary" onClick={()=>{if(live || starting)desk.stop();else void desk.start(device);}}>{live || starting?<Square size={15}/>:<Mic size={16}/>} {live?'Disconnect':starting?'Cancel connection':'Connect input'}</button>
+    <button className="lc-btn lc-setup" aria-expanded={setup} aria-label="Input settings" title="Input settings" onClick={()=>setSetup(!setup)}><Settings2 size={17}/></button></>}
+      </div>
+    </header>
+    {setup && (!lab || live) && <section className="lc-settings lc-panel"><label className="lc-field">Audio input<select value={device} disabled={live||starting} onChange={e=>setDevice(e.target.value)}><option value="">System default microphone</option>{desk.devices.filter(d=>d.deviceId && d.deviceId!=='default').map((d,i)=><option key={d.deviceId} value={d.deviceId}>{d.label||`Input ${i+1}`}</option>)}</select></label><p>Mono uses channel one. Stereo uses left for the reference and right for the measurement. Disconnect to change devices.</p></section>}
     {desk.warning && <p role="alert" className="lc-alert">{desk.warning}</p>}
-    <div className="lc-tabs" role="group" aria-label="Console tools">{tabs.map(t=><button key={t.id} className={t.id===tab?'active':''} aria-pressed={t.id===tab} onClick={()=>setTab(t.id)}><t.icon size={16}/>{t.label}{t.id==='log'&&desk.recording&&<i/>}</button>)}</div>
-    <div className="lc-status"><span className={'lc-badge '+(live?'live':'')}><i/>{live?'Input live':starting?'Connecting':'Input offline'}</span>
+    <div hidden={lab} className="lc-tabs" role="group" aria-label="Console tools">{tabs.slice(0,2).map(t=><button key={t.id} className={t.id===tab?'active':''} aria-pressed={t.id===tab} onClick={()=>setTab(t.id)}><t.icon size={16}/>{t.label}{t.id==='log'&&desk.recording&&<i/>}</button>)}
+      <select className="lc-compact-tools" aria-label="Measurement tool" value={tab} onChange={e=>setTab(e.target.value as MeasureTool)}>
+        {tabs.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}
+      </select>
+      <select aria-label="More measurement tools" value={tab==='monitor'||tab==='alignment'?'':tab}
+        onChange={e=>setTab(e.target.value as MeasureTool)}>
+        <option disabled value="">More tools</option>
+        {tabs.slice(2).map(t=><option key={t.id} value={t.id}>{t.label}</option>)}
+      </select>
+    </div>
+    <div className="lc-status" hidden={lab&&!live&&!starting}><span className={'lc-badge '+(live?'live':'')}><i/>{live?'Input live':starting?'Connecting':'Input offline'}</span>
     <span className="lc-input-name">{desk.input?.name || 'No input connected'}</span><span className="lc-status-end">{desk.recording?'● Logging show':desk.input ? `${desk.input.context.sampleRate/1000} kHz` : 'Local audio processing'}</span></div>
     <div hidden={tab!=='monitor'}><div className="lc-monitor-grid"><Spectrum desk={desk}/><Meters desk={desk} onCalibrate={openCalibration}/></div>
     {cal && <Calibration desk={desk}/>}

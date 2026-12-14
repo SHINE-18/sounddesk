@@ -10,31 +10,27 @@ import MeasurePage from './pages/MeasurePage';
 import TuningGuidePage from './pages/TuningGuidePage';
 import { EquipmentPage } from './pages/EquipmentPage';
 import { SignalFlowPage } from './pages/SignalFlowPage';
+import { currentPage, pages } from './navigation';
 import { useAppStore } from './store/useAppStore';
 
 const AnalogPage = lazy(() => import('./mixer-ui/AnalogPage'));
 const RoomPage = lazy(() => import('./room-sim/RoomPage'));
 const MixingStationPage = lazy(() => import('./pages/MixingStationPage').then(m => ({default:m.MixingStationPage})));
 
-const TRACKED_WORKFLOW_ROUTES = new Set([
-  '/analog',
-  '/learn',
-  '/mixer',
-  '/room',
-  '/challenges',
-  '/measure',
-]);
-
 function RouteSessionTracker() {
-  const { pathname } = useLocation();
+  const { pathname,search,hash } = useLocation();
   const setLastRoute = useAppStore((s) => s.setLastRoute);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-    if (TRACKED_WORKFLOW_ROUTES.has(pathname)) {
-      setLastRoute(pathname);
-    }
-  }, [pathname, setLastRoute]);
+    if(!hash) window.scrollTo({top:0,behavior:'instant'});
+  }, [pathname,hash]);
+  useEffect(()=>{
+    const page=currentPage(pathname,search);
+    document.title=page ? pages[page].label+' · SoundDesk' : 'SoundDesk · Learn live sound';
+    if(!page) return;
+    if(page==='measure'||page==='studio'||page==='analog') setLastRoute(pathname+search);
+    else if(page!=='signal' && page!=='gear' && page!=='guide') setLastRoute(pages[page].to);
+  },[pathname,search,setLastRoute]);
 
   return null;
 }
@@ -44,7 +40,7 @@ export function App() {
     <BrowserRouter>
       <RouteSessionTracker />
       <Navbar />
-      <Suspense fallback={<main className="page-shell" role="status">Loading?</main>}>
+      <Suspense fallback={<main className="page-shell" role="status">Loading…</main>}>
       <Routes>
         <Route path="/analog" element={<AnalogPage />} />
         <Route path="/" element={<HomeRolePage />} />

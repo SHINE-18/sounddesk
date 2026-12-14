@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Headphones, Volume2, ShieldCheck } from 'lucide-react';
+import { Headphones, Volume2 } from 'lucide-react';
 import { soundDeskAudio, type AudioEngineStatus } from '../audio-engine/audioEngine';
 import { useT } from '../i18n';
 import { useAppStore } from '../store/useAppStore';
@@ -28,10 +28,7 @@ export function StudioAudioNoticeBar() {
           <Headphones size={13} aria-hidden="true" />
           <span>{t('common.headphonesNotice')}</span>
         </span>
-        <span className="studio-safety-pill studio-safety-pill--muted">
-          <ShieldCheck size={13} aria-hidden="true" />
-          <span>{t('common.limiterActive')}</span>
-        </span>
+
         {loadedTrackMeta && (
           <span className="studio-safety-pill studio-safety-pill--accent">
             {t('common.loadedTrackBadge', { title: loadedTrackMeta.title })}

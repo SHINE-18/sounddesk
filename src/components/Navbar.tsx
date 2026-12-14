@@ -1,81 +1,70 @@
-import { useState } from 'react';
-import { AudioLines, Menu, X } from 'lucide-react';
-import { NavLink, useLocation } from 'react-router-dom';
+﻿import { useEffect, useRef, useState } from 'react';
+import { AudioLines, ChevronDown, Menu, X, Activity } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { currentPage, groups, pages } from '../navigation';
 import { useT } from '../i18n';
 
 export function Navbar() {
-  const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
-  const { t } = useT();
-  const close = () => setOpen(false);
-
-  const isMixerActive = pathname === '/analog' || pathname === '/mixer' || pathname === '/mixing-station';
-  const isMeasureActive = pathname === '/measure' || pathname === '/live-sound';
-
-  return (
-    <nav className="nav" aria-label="Main navigation">
-      <div className="nav__inner">
-        <NavLink to="/" end className="nav__logo" aria-label={t('nav.homeAria')} onClick={close}>
-          <span className="nav__logo-icon" aria-hidden="true">
-            <AudioLines size={20} strokeWidth={2.3} />
-          </span>
-          <span>{t('brand')}</span>
-        </NavLink>
-        <button
-          type="button"
-          className="nav__toggle"
-          aria-label={t('nav.menuToggle')}
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X size={20} /> : <Menu size={20} />}
-        </button>
-        <div className={`nav__links${open ? ' open' : ''}`}>
-          <NavLink
-            to="/learn"
-            className={({ isActive }) => `nav__link${isActive ? ' active' : ''}`}
-            onClick={close}
-          >
-            {t('nav.learn')}
-          </NavLink>
-          <NavLink
-            to="/mixer"
-            className={`nav__link${isMixerActive ? ' active' : ''}`}
-            onClick={close}
-          >
-            {t('nav.mixer')}
-          </NavLink>
-          <NavLink
-            to="/room"
-            className={({ isActive }) => `nav__link${isActive ? ' active' : ''}`}
-            onClick={close}
-          >
-            {t('nav.room')}
-          </NavLink>
-          <NavLink
-            to="/challenges"
-            className={({ isActive }) => `nav__link${isActive ? ' active' : ''}`}
-            onClick={close}
-          >
-            {t('nav.challenges')}
-          </NavLink>
-          <span className="nav__sep" aria-hidden="true" />
-          <NavLink
-            to="/tuning-guide"
-            className={({ isActive }) => `nav__link${isActive ? ' active' : ''}`}
-            onClick={close}
-          >
-            {t('nav.tuningGuide')}
-          </NavLink>
-          <NavLink
-            to="/measure"
-            className={`nav__link nav__link--measure${isMeasureActive ? ' active' : ''}`}
-            onClick={close}
-          >
-            {t('nav.measure')}
-          </NavLink>
-        </div>
+  const [mobile,setMobile]=useState(false);
+  const [expanded,setExpanded]=useState('');
+  const nav=useRef<HTMLElement>(null);
+  const menuButton=useRef<HTMLButtonElement>(null);
+  const location=useLocation();
+  const current=currentPage(location.pathname,location.search);
+  const { t }=useT();
+  function close(){setExpanded('');setMobile(false);}
+  function visit(){
+    close();
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  useEffect(close,[location.key]);
+  useEffect(()=>{
+    function outside(e:Event){if(!nav.current?.contains(e.target as Node)) close();}
+    const narrow=window.matchMedia('(max-width: 740px)');
+    narrow.addEventListener('change',close);
+    document.addEventListener('pointerdown',outside);
+    document.addEventListener('focusin',outside);
+    return ()=>{
+      narrow.removeEventListener('change',close);
+      document.removeEventListener('pointerdown',outside);
+      document.removeEventListener('focusin',outside);
+    };
+  },[]);
+  return <nav className="nav" aria-label="Main navigation" ref={nav}
+    onKeyDown={e=>{
+      if(e.key!=='Escape') return;
+      if(mobile) menuButton.current?.focus();
+      else nav.current?.querySelector<HTMLButtonElement>('.nav__group button[aria-expanded=true]')?.focus();
+      close();
+    }}>
+    <div className="nav__inner">
+      <Link to="/" className="nav__logo" aria-label={t('nav.homeAria')} onClick={visit}>
+        <span className="nav__logo-icon"><AudioLines size={20}/></span>{t('brand')}
+      </Link>
+      <button type="button" className="nav__toggle" ref={menuButton} aria-label={t('nav.menuToggle')}
+        aria-expanded={mobile} aria-controls="site-links" onClick={()=>setMobile(!mobile)}>
+        {mobile?<X size={21}/>:<Menu size={21}/>}
+      </button>
+      <div id="site-links" className={'nav__links'+(mobile?' open':'')}>
+        {groups.map(({title,items})=>{
+          const show=expanded===title;
+          return <div className="nav__group" key={title} onBlur={e=>{
+            if(!e.currentTarget.contains(e.relatedTarget)) setExpanded(previous=>previous===title?'':previous);
+          }}>
+            <button type="button" className={'nav__link'+(items.some(key=>key===current)?' active':'')}
+              aria-expanded={show} aria-controls={'links-'+title}
+              onClick={()=>setExpanded(show?'':title)}>{title}<ChevronDown size={14}/></button>
+            <div id={'links-'+title} className={'nav__list'+(show?' open':'')}>
+              <strong>{title}</strong>
+              {items.map(key=><Link key={key} to={pages[key].to} onClick={visit}
+                aria-current={current===key?'page':undefined}>{pages[key].label}</Link>)}
+            </div>
+          </div>;
+        })}
+        <Link to="/measure" className="nav__measure" onClick={visit} aria-current={current==='measure'?'page':undefined}>
+          <Activity size={16}/> Measure
+        </Link>
       </div>
-    </nav>
-  );
+    </div>
+  </nav>;
 }
