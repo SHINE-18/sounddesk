@@ -44,7 +44,7 @@ export function extractWaveformPeaks(buffer: AudioBuffer, bins = 64): number[] {
   return peaks;
 }
 
-function buildSyntheticStemBuffer(ctx: AudioContext, role: InstrumentRole, durationSec = 10.9): AudioBuffer {
+export function buildSyntheticStemBuffer(ctx: AudioContext, role: InstrumentRole, durationSec = 10.9): AudioBuffer {
   const sr = ctx.sampleRate;
   const len = Math.floor(sr * durationSec);
   const buf = ctx.createBuffer(2, len, sr);
@@ -348,7 +348,7 @@ class MultitrackAudioEngine {
 
       // EQ params (bypassed -> flat)
       const eqBypass = track.chainBypass || track.eq.bypass;
-      graph.hpf.frequency.setTargetAtTime(eqBypass ? 20 : track.eq.hpfHz, ctx.currentTime, 0.015);
+      graph.hpf.frequency.setTargetAtTime(eqBypass ? 0 : track.eq.hpfHz, ctx.currentTime, 0.015);
       graph.low.frequency.setTargetAtTime(track.eq.lowHz, ctx.currentTime, 0.015);
       graph.low.gain.setTargetAtTime(eqBypass ? 0 : track.eq.lowGainDb, ctx.currentTime, 0.015);
       graph.lowMid.frequency.setTargetAtTime(track.eq.lowMidHz, ctx.currentTime, 0.015);
@@ -386,6 +386,10 @@ class MultitrackAudioEngine {
     };
   }
 
+  get playing() { return this.isPlaying; }
+
+  private playRequest = 0;
+
   public async play(
     tracks: MixerTrackState[],
     fromSec: number,
@@ -394,12 +398,14 @@ class MultitrackAudioEngine {
     loopStartSec: number,
     loopEndSec: number,
   ): Promise<void> {
+    const request = ++this.playRequest;
     const ctx = await this.ensureReady();
+    if (request !== this.playRequest) return;
     this.stopSourcesOnly();
     this.syncTracks(tracks, bpm);
 
     const safeFrom = Math.max(0, fromSec);
-    this.playStartCtxTime = ctx.currentTime;
+    const pending: [AudioBufferSourceNode, number][] = [];
     this.playStartOffset = safeFrom;
     this.isPlaying = true;
 
@@ -422,12 +428,21 @@ class MultitrackAudioEngine {
 
       src.connect(graph.inputGain);
       const offset = (safeFrom + track.clip.offsetSec) % Math.max(0.1, buf.duration);
-      src.start(0, offset);
+      pending.push([src,offset]);
+      src.onended = () => {
+        if (this.activeSources.get(track.id) !== src) return;
+        src.disconnect();
+        this.activeSources.delete(track.id);
+        if (!this.activeSources.size) this.stop();
+      };
       this.activeSources.set(track.id, src);
     }
+    this.playStartCtxTime = ctx.currentTime + .02;
+    for (const [src,offset] of pending) src.start(this.playStartCtxTime, offset);
   }
 
   private stopSourcesOnly(): void {
+    this.playRequest++;
     for (const src of this.activeSources.values()) {
       try {
         src.stop();
@@ -464,7 +479,7 @@ class MultitrackAudioEngine {
         return loopStartSec + ((raw - loopStartSec) % span);
       }
     }
-    return raw % 10.9;
+    return raw;
   }
 
   public getTrackMeter(trackId: string): { levelNorm: number; grDb: number } {

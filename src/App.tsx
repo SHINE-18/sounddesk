@@ -1,20 +1,23 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import HomeRolePage from './pages/HomeRolePage';
 import LearnWorkflowPage from './lessons/LearnWorkflowPage';
 import MixerPage from './mixer-ui/MixerPage';
-import RoomPage from './room-sim/RoomPage';
 import ChallengesPage from './challenges/ChallengesPage';
 import MeasurePage from './pages/MeasurePage';
 import TuningGuidePage from './pages/TuningGuidePage';
 import { EquipmentPage } from './pages/EquipmentPage';
-import { MixingStationPage } from './pages/MixingStationPage';
 import { SignalFlowPage } from './pages/SignalFlowPage';
 import { useAppStore } from './store/useAppStore';
 
+const AnalogPage = lazy(() => import('./mixer-ui/AnalogPage'));
+const RoomPage = lazy(() => import('./room-sim/RoomPage'));
+const MixingStationPage = lazy(() => import('./pages/MixingStationPage').then(m => ({default:m.MixingStationPage})));
+
 const TRACKED_WORKFLOW_ROUTES = new Set([
+  '/analog',
   '/learn',
   '/mixer',
   '/room',
@@ -27,6 +30,7 @@ function RouteSessionTracker() {
   const setLastRoute = useAppStore((s) => s.setLastRoute);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     if (TRACKED_WORKFLOW_ROUTES.has(pathname)) {
       setLastRoute(pathname);
     }
@@ -40,7 +44,9 @@ export function App() {
     <BrowserRouter>
       <RouteSessionTracker />
       <Navbar />
+      <Suspense fallback={<main className="page-shell" role="status">Loading?</main>}>
       <Routes>
+        <Route path="/analog" element={<AnalogPage />} />
         <Route path="/" element={<HomeRolePage />} />
         <Route path="/learn" element={<LearnWorkflowPage />} />
         <Route path="/mixer" element={<MixerPage />} />
@@ -64,6 +70,7 @@ export function App() {
         <Route path="/equipment.html" element={<Navigate to="/equipment" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
       <Footer />
     </BrowserRouter>
   );

@@ -9,7 +9,7 @@ export function Navbar() {
   const { t } = useT();
   const close = () => setOpen(false);
 
-  const isMixerActive = pathname === '/mixer' || pathname === '/mixing-station';
+  const isMixerActive = pathname === '/analog' || pathname === '/mixer' || pathname === '/mixing-station';
   const isMeasureActive = pathname === '/measure' || pathname === '/live-sound';
 
   return (

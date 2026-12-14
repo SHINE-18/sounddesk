@@ -20,7 +20,6 @@
 .peq-controls>small {font:11px var(--font-mono);color:#b8c4cc}
 .peq-encoder {gap:8px;min-width:0}
 .peq-encoder label>span:first-child {display:block;font:600 10px var(--font-mono);text-transform:uppercase;letter-spacing:.08em;color:#c3cdd5}
-.peq-dial {width:49px;height:49px;display:block;touch-action:none}.peq-dial canvas {cursor:crosshair}
 .peq-number {gap:3px}.peq-number input {background:#101820;color:var(--peq-band);font:600 .81rem var(--font-mono);border:1px solid #34424a;border-radius:3px;padding:2px 4px;width:6.3ch;appearance:textfield;-moz-appearance:textfield}.peq-number input::-webkit-inner-spin-button {appearance:none}
 .peq-number small {font:10px var(--font-mono);color:#a7b3bb}.peq :is(button,input):focus-visible {outline:2px solid #e8d59a;outline-offset:2px}
 .peq-off .peq-graph {opacity:.72}

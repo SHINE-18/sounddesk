@@ -44,6 +44,7 @@ export default function HomeRolePage() {
               <h1 className="home-hero__title">{t('home.title')}</h1>
               <p className="home-hero__sub">{t('home.subtitle')}</p>
             </div>
+            <Link to="/analog" className="btn btn--primary">Try the analog mixer <ArrowRight size={16}/></Link>
             <div className="locale-picker">
               <Globe size={14} aria-hidden="true" />
               <label htmlFor="sounddesk-locale" className="sr-only">

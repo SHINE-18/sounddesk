@@ -54,6 +54,19 @@ export default function MixerPage() {
   const [meters, setMeters] = useState<Record<string, number>>({});
   const [selectedGrDb, setSelectedGrDb] = useState(0);
 
+  useEffect(() => {
+    function stop() {
+      multitrackAudio.stop();
+      setTransport({ isPlaying:false, playheadSec:0 });
+    }
+    function onVisibility() { if (document.hidden) stop(); }
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      stop();
+    };
+  }, [setTransport]);
+
   // Sync live audio parameters whenever tracks or BPM change
   useEffect(() => {
     multitrackAudio.syncTracks(tracks, bpm);
@@ -64,6 +77,12 @@ export default function MixerPage() {
     if (!isPlaying) return;
     let raf = 0;
     const tick = () => {
+      if (!multitrackAudio.playing) {
+        setTransport({isPlaying:false,playheadSec:0});
+        setMeters({});
+        setSelectedGrDb(0);
+        return;
+      }
       const pos = multitrackAudio.getPlayheadSec(loopEnabled, loopStartSec, loopEndSec);
       setTransport({ playheadSec: pos });
 
@@ -82,13 +101,25 @@ export default function MixerPage() {
     return () => cancelAnimationFrame(raf);
   }, [isPlaying, loopEnabled, loopStartSec, loopEndSec, tracks, selectedTrackId, setTransport]);
 
+  const [audioError,setAudioError] = useState(false);
+  const startPlayback = async (from:number, loop=loopEnabled) => {
+    setAudioError(false);
+    try {
+      await multitrackAudio.play(tracks, from, bpm, loop, loopStartSec, loopEndSec);
+      if (multitrackAudio.playing) setTransport({ isPlaying: true });
+    } catch {
+      multitrackAudio.stop();
+      setTransport({isPlaying:false});
+      setAudioError(true);
+    }
+  };
+
   const handlePlayPause = async () => {
     if (isPlaying) {
       const pos = multitrackAudio.pause();
       setTransport({ isPlaying: false, playheadSec: pos });
     } else {
-      await multitrackAudio.play(tracks, playheadSec, bpm, loopEnabled, loopStartSec, loopEndSec);
-      setTransport({ isPlaying: true });
+      await startPlayback(playheadSec);
     }
   };
 
@@ -102,7 +133,7 @@ export default function MixerPage() {
   const handleSeek = async (sec: number) => {
     setTransport({ playheadSec: sec });
     if (isPlaying) {
-      await multitrackAudio.play(tracks, sec, bpm, loopEnabled, loopStartSec, loopEndSec);
+      await startPlayback(sec);
     }
   };
 
@@ -114,9 +145,10 @@ export default function MixerPage() {
         <header className="workflow-header workflow-header--compact">
           <div>
             <h1>{t('mixer.workspaceTitle')}</h1>
-            <p className="workflow-header__sub">{t('mixer.trackPersistenceInfo')}</p>
+            <details><summary>About your tracks</summary>{t('mixer.trackPersistenceInfo')}</details>
           </div>
           <div className="workflow-header__actions">
+            <Link to="/analog" className="btn btn--outline btn--sm">Analog mixer</Link>
             <div className="view-toggle-group" role="group" aria-label="Mixer view mode">
               <button
                 type="button"
@@ -174,6 +206,7 @@ export default function MixerPage() {
           </div>
         )}
 
+        {audioError && <p role="alert">Playback failed. Check your browser audio settings and try again.</p>}
         <section className="card transport-bar" aria-label="Multitrack transport">
           <div className="transport-bar__left">
             <button
@@ -191,7 +224,11 @@ export default function MixerPage() {
             <button
               type="button"
               className={`btn btn--sm${loopEnabled ? ' btn--outline' : ' btn--ghost'}`}
-              onClick={() => setTransport({ loopEnabled: !loopEnabled })}
+              aria-pressed={loopEnabled}
+              onClick={() => {
+                setTransport({ loopEnabled: !loopEnabled });
+                if (isPlaying) void startPlayback(playheadSec,!loopEnabled);
+              }}
             >
               <Repeat size={13} aria-hidden="true" />
               {t('trackView.loop')}

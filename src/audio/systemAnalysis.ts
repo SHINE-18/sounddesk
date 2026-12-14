@@ -1,5 +1,5 @@
 export interface Point { hz: number; db: number; phase: number }
-export interface Trace { name: string; points: Point[]; delayMs?: number; correlation?: number }
+export interface Trace { name: string; points: Point[]; delayMs?: number; correlation?: number; coherence?: { hz:number; value:number }[] }
 export interface EqFilter { hz: number; gain: number; q: number }
 const tau = 2 * Math.PI;
 export const frequencyLabel = (hz: number) => hz >= 1000 ? `${+(hz / 1000).toFixed(2)}k` : String(Math.round(hz));
@@ -102,7 +102,9 @@ export function transferTrace(ref: Float32Array, mic: Float32Array, rate: number
   const power = new Float64Array(half), micPower = new Float64Array(half);
   const crossR = new Float64Array(half), crossI = new Float64Array(half);
   const xr = new Float64Array(size), xi = new Float64Array(size), yr = new Float64Array(size), yi = new Float64Array(size);
+  let windows = 0;
   for (let pos = Math.max(0, -lag); pos + size + Math.max(lag, 0) <= length; pos += half) {
+    windows++;
     xi.fill(0); yi.fill(0);
     for (let i = 0; i < size; i++) {
       const w = 0.5 - 0.5 * Math.cos(tau * i / size);
@@ -116,14 +118,21 @@ export function transferTrace(ref: Float32Array, mic: Float32Array, rate: number
       crossI[k] += yi[k] * xr[k] - yr[k] * xi[k];
     }
   }
+  // A single FFT pair always gives unit coherence, even for unrelated inputs.
+  if (windows < 2) throw Error('Use a longer stereo recording for coherence. Capture at least two seconds.');
+  const coherence: NonNullable<Trace['coherence']> = [];
   const points: Point[] = [], floor = Math.max(...power) * 1e-7;
   for (let k = 1; k < half; k++) {
     const hz = k * rate / size, mag = Math.hypot(crossR[k], crossI[k]);
-    if (hz < 20 || hz > 20000 || power[k] <= floor || mag ** 2 < 0.55 * power[k] * micPower[k] || !mag) continue;
+    if (hz < 20 || hz > 20000 || power[k] <= floor || !micPower[k]) continue;
+    const value = Math.min(1, mag ** 2 / (power[k] * micPower[k]));
+    // Show unreliable bins on the quality plot but exclude them from alignment and EQ.
+    coherence.push({hz,value});
+    if (value < 0.55) continue;
     points.push({ hz, db: 20 * Math.log10(mag / power[k]), phase: wrap(Math.atan2(crossI[k], crossR[k]) * 180 / Math.PI - 360 * hz * lag / rate) });
   }
   if (points.length < 8) throw Error('Too few coherent frequency bins. Use a broadband reference.');
-  return { name, points, delayMs: 1000 * lag / rate, correlation };
+  return { name, points, delayMs: 1000 * lag / rate, correlation, coherence };
 }
 
 function interpolate(trace: Trace, hz: number) {
@@ -286,3 +295,17 @@ export function ringingTone(bins: Float32Array, binHz: number): Ring | null {
   };
 }
 
+
+// Estimate the phase slope between adjacent frequencies. Remove the known
+// bulk arrival before unwrapping so long paths survive phase wraps.
+export function groupDelay(trace:Trace) {
+  const arrival=trace.delayMs ?? 0;
+  const result:{hz:number;ms:number}[]=[];
+  for(let i=1;i<trace.points.length;i++) {
+    const a=trace.points[i-1],b=trace.points[i],df=b.hz-a.hz;
+    if(df<=0 || b.hz/a.hz>1.45) continue;
+    const residual=wrap(b.phase-a.phase+360*df*arrival/1000);
+    result.push({hz:(a.hz+b.hz)/2,ms:arrival-residual*1000/(360*df)});
+  }
+  return result;
+}

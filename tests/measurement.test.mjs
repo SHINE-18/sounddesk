@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { transferTrace, phaseAlignment, crossover, eqSuggestions, eqFir, filterMagnitude, impulseWav, modelEq, parseTrace, ringingTone } from '../src/audio/systemAnalysis.ts';
+import { groupDelay, transferTrace, phaseAlignment, crossover, eqSuggestions, eqFir, filterMagnitude, impulseWav, modelEq, parseTrace, ringingTone } from '../src/audio/systemAnalysis.ts';
 import { emptyBlock, logBlock, energyDb, showCsv } from '../src/audio/showLog.ts';
 import { analyzeImpulse, exampleImpulse, impulseOnset } from '../src/audio/roomImpulse.ts';
 
@@ -139,3 +139,23 @@ test('show CSV exports captured minute duration and calibrated energy levels', (
   assert.equal(showCsv(show), 'Minute start (UTC),Captured seconds,LAeq (dB SPL),LCeq (dB SPL),LZeq (dB SPL)\r\n1970-01-01T00:01:00.000Z,0.250,80.00,80.00,80.00');
 });
 
+
+test('coherence preserves unreliable bins separately from alignment points',()=>{
+  const reference=noise(rate);
+  const clean=transferTrace(reference,reference,rate,'clean');
+  assert.ok(clean.coherence.every(p=>Math.abs(1-p.value)<1e-9));
+  const noisy=reference.map((x,i)=>x+reference[(i+13719)%rate]);
+  const measured=transferTrace(reference,noisy,rate,'noisy');
+  assert.ok(measured.coherence.some(p=>p.value<.55));
+  assert.ok(measured.coherence.every(p=>p.value>=0 && p.value<=1));
+  assert.deepEqual(measured.points.map(p=>p.hz),measured.coherence.filter(p=>p.value>=.55).map(p=>p.hz));
+  const short=noise(8192);
+  assert.throws(()=>transferTrace(short,short,16000,'short'),/longer stereo/);
+});
+
+test('group delay retains a known long arrival across phase wraps',()=>{
+  const points=Array.from({length:30},(_,i)=>({hz:200+i*15,db:0,phase:(-360*(200+i*15)*.081)%360}));
+  const delays=groupDelay({points,delayMs:80,name:'test'});
+  assert.equal(delays.length,29);
+  assert.ok(delays.every(d=>Math.abs(d.ms-81)<1e-7));
+});

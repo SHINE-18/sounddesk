@@ -18,10 +18,10 @@ export const en = {
     tuningGuide: 'Tuning guide',
   },
   common: {
-    headphonesNotice: 'Use headphones for accurate EQ, compression, and hall listening.',
+    headphonesNotice: 'Start at low volume. Headphones recommended.',
     audioLockedBanner: 'Browser audio stays paused until you press Play or Enable Studio Audio.',
     unlockAudio: 'Enable Studio Audio',
-    audioReady: 'Audio engine ready · loaded tracks stay active across tabs',
+    audioReady: 'Audio ready',
     audioPausedHidden: 'Audio paused automatically when tab lost focus.',
     sessionSaved: 'Session saved',
     resetSession: 'Reset progress',
@@ -40,7 +40,7 @@ export const en = {
   home: {
     title: 'Where are you?',
     subtitle:
-      'Choose where you want to start today. Every step shares the same loaded tracks and room settings.',
+      'Start with gain and EQ on a simple mixer, or choose a guided path.',
     resumeCardTitle: 'Continue where you left off',
     resumeCardMeta: 'Last visited {route} · {completed} of {total} lessons completed',
     resumeBtn: 'Continue session',
@@ -48,19 +48,19 @@ export const en = {
       new: {
         badge: 'Step-by-step path',
         title: "I'm new",
-        desc: 'Walk through four short 5–10 minute lessons in order: ear training, EQ, compression, and gain staging — then try each move on the mixer.',
+        desc: 'Learn to hear EQ, compression and gain in four short lessons.',
         cta: 'Start Lesson 1',
       },
       church: {
         badge: 'Sunday console focus',
         title: 'I run sound at my church',
-        desc: 'Jump straight to the mixing console with worship practice tracks, instrument references, and clear vocal processing.',
+        desc: 'Balance tracks and shape vocals in the multitrack mixer.',
         cta: 'Open the Mixer',
       },
       hall: {
         badge: 'Room & speakers focus',
         title: 'I want to test my hall',
-        desc: 'Model your hall size, concrete or tile walls, seating layout, and speaker aim — or launch live microphone room measurement.',
+        desc: 'Explore speaker placement and room acoustics.',
         cta: 'Open Room Simulator',
       },
     },
@@ -73,7 +73,7 @@ export const en = {
     },
     measureBoxTitle: 'Working on site with a microphone?',
     measureBoxDesc:
-      'Use live acoustic measurement tools for real-time RTA spectrum, dual-FFT delay alignment, sub cardioid checks, and SPL logging.',
+      'Check spectrum, timing and sound levels.',
     measureBoxCta: 'Measure a real room',
     referenceLinksLabel: 'Extra team references:',
   },

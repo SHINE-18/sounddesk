@@ -1,0 +1,15 @@
+﻿.sd-dial {
+  position:relative; display:block; width:var(--dial-size,50px); aspect-ratio:1;
+  flex:none; color:#28b68e; cursor:ns-resize; user-select:none; touch-action:none;
+  border-radius:50%;
+}
+.sd-dial svg { width:100%; height:100%; transform:rotate(135deg); fill:none; stroke-width:3; }
+.sd-dial::before,.sd-dial>span { content:""; position:absolute; inset:13%; border-radius:50%; }
+.sd-dial::before {
+  background:linear-gradient(155deg,#5b6466,#292f32 62%,#1a2022);
+  border:2px solid #161c1e;
+  box-shadow:inset 0 1px 1px #ffffff80,inset 0 -3px 2px #0006,0 3px 4px #0006;
+}
+.sd-dial>span::after { content:""; position:absolute; top:4%; left:46%; width:8%; height:42%;
+  background:#fff; border-radius:2px; box-shadow:0 0 3px #000; }
+.sd-dial:focus-visible { outline:2px solid currentColor; outline-offset:2px; }

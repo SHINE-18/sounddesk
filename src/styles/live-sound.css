@@ -144,3 +144,36 @@
   .lc-report-stats{grid-template-columns:repeat(6,1fr)}.lc-report .lc-trend{max-height:42mm;background:white}.lc-report .lc-trend text{fill:#3b4c52}.lc-report h2{font-size:22pt}.lc-report-stats b{font-size:16pt}
 }
 
+
+.lc-baseline {margin:6px 0 12px;font-size:.82rem}
+.lc-baseline summary {cursor:pointer;font-weight:600}
+.lc-baseline small {display:block;overflow-wrap:anywhere;margin-top:8px}
+.lc-baseline .lc-actions {margin-top:10px}
+.lc-overlay {display:flex;align-items:center;gap:8px;font-size:.8rem}
+.lc-overlay input {width:18px;height:18px;accent-color:var(--primary)}
+#measurement-traces .lc-segment button {min-height:34px;font-size:.8rem}
+#measurement-traces .lc-trace-slot {align-content:start}
+@media(max-width:500px){.lc .lc-response text {font-size:20px}}
+
+#tuning-modes {scroll-margin-top:72px}
+#tuning-modes button {padding:10px 15px;font-size:.88rem}
+.lc-lab-grid {display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2.2fr);gap:24px}
+.lc-guide {background:var(--surface);border-radius:8px;padding:12px;margin:14px 0}
+.lc-guide p {margin:8px 0 0}
+.lc-floor {display:block;background:#132520;border-radius:8px;width:100%;margin:10px 0}
+.lc-floor text {font:11px var(--font-mono);fill:#eff7ef;text-anchor:middle}
+.lc-band {display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.lc-band>div {display:flex;align-items:center;gap:6px;font-size:.78rem}
+.lc-band b {display:block;font-family:var(--font-mono)}
+.lc-eq-legend span:before {content:'';display:inline-block;margin-right:5px;width:16px;border-top:4px solid #58c2a9;vertical-align:middle}
+.lc-eq-legend span:nth-child(2):before {border-top:4px dashed #ebba3e}
+.lc-eq-legend span:nth-child(3):before {border-color:#579df4}
+.lc-lab-grid .lc-response {margin-top:0}
+@media(max-width:760px){
+  .lc-lab-grid {grid-template-columns:1fr;gap:12px}
+  .lc-floor {max-height:195px}
+  .lc-band {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .lc-band>div {flex-wrap:wrap}
+}
+
+#measurement-traces .lc-segment {flex-wrap:wrap}

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -16,8 +16,9 @@ import {
   type FxBlockId,
 } from '../audio/fxPresets';
 import { computeRoomAcoustics } from '../acoustics/roomPhysics';
-import { sharedSandboxAudio } from '../audio/sandboxEngine';
-import { MixerEq } from '../components/mixing/MixerEq';
+import { Dial } from '../components/Dial';
+import { response } from '../audio-engine/analog';
+import { soundDeskAudio } from '../audio-engine/audioEngine';
 import { useT } from '../i18n';
 import { useMixerStore, type MixerTrackState } from '../store/useMixerStore';
 import { useStationStore } from '../store/useStationStore';
@@ -34,55 +35,10 @@ interface KnobProps {
 function RotaryKnob({ label, why, value, range, displayValue, onChange }: KnobProps) {
   const { t } = useT();
   const outside = isOutsideTypicalRange(value, range);
-  const norm = Math.max(0, Math.min(1, (value - range.min) / (range.max - range.min)));
-  const angle = -135 + norm * 270;
-
-  const dragRef = useRef<{ startY: number; startVal: number } | null>(null);
-
-  const handlePointerDown = (e: React.PointerEvent) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    dragRef.current = { startY: e.clientY, startVal: value };
-  };
-
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (!dragRef.current) return;
-    const dy = dragRef.current.startY - e.clientY;
-    const span = range.max - range.min;
-    const raw = dragRef.current.startVal + (dy / 120) * span;
-    const stepped = Math.round(raw / range.step) * range.step;
-    const clamped = Math.max(range.min, Math.min(range.max, Number(stepped.toFixed(2))));
-    onChange(clamped);
-  };
-
-  const handlePointerUp = () => {
-    dragRef.current = null;
-  };
-
   return (
     <div className="rack-knob" title={`${why}\n${t('trackView.typicalZoneLabel', { min: range.typicalMin, max: range.typicalMax, unit: range.unit })}`}>
-      <div
-        className={`rack-knob__dial${outside ? ' is-warn' : ''}`}
-        role="slider"
-        tabIndex={0}
-        aria-label={label}
-        aria-valuemin={range.min}
-        aria-valuemax={range.max}
-        aria-valuenow={value}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
-            e.preventDefault();
-            onChange(Math.min(range.max, Number((value + range.step).toFixed(2))));
-          } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
-            e.preventDefault();
-            onChange(Math.max(range.min, Number((value - range.step).toFixed(2))));
-          }
-        }}
-      >
-        <div className="rack-knob__indicator" style={{ transform: `rotate(${angle}deg)` }} />
-      </div>
+      <Dial label={label} value={value} text={displayValue} min={range.min} max={range.max}
+        step={range.step} color={outside?'#d28225':'#208365'} onChange={onChange}/>
       <div className="rack-knob__label">{label}</div>
       <div className={`rack-knob__val${outside ? ' is-warn' : ''}`}>{displayValue}</div>
     </div>
@@ -127,25 +83,15 @@ function EqCurveGraph({
   ];
   const keys: ('low' | 'lowMid' | 'highMid' | 'high')[] = ['low', 'lowMid', 'highMid', 'high'];
 
-  // Sample combined bell + shelf response so Q visibly narrows/widens the bell
-  const sampleCount = 96;
-  const minL = Math.log10(20);
-  const maxL = Math.log10(20000);
-  const pathPts: [number, number][] = [];
-  for (let i = 0; i <= sampleCount; i++) {
-    const u = i / sampleCount;
-    const f = Math.pow(10, minL + u * (maxL - minL));
-    const hpfCut = f < track.eq.hpfHz ? -18 * (1 - f / Math.max(20, track.eq.hpfHz)) : 0;
-    const lowShelf = track.eq.lowGainDb / (1 + Math.pow(f / Math.max(30, track.eq.lowHz * 1.4), 2));
-    const highShelf = track.eq.highGainDb / (1 + Math.pow(Math.max(1000, track.eq.highHz * 0.8) / f, 2));
-    const lmDist = Math.log2(f / Math.max(40, track.eq.lowMidHz)) * track.eq.lowMidQ;
-    const lmBell = track.eq.lowMidGainDb * Math.exp(-(lmDist * lmDist) * 1.4);
-    const hmDist = Math.log2(f / Math.max(200, track.eq.highMidHz)) * track.eq.highMidQ;
-    const hmBell = track.eq.highMidGainDb * Math.exp(-(hmDist * hmDist) * 1.4);
-    const totalDb = hpfCut + lowShelf + lmBell + hmBell + highShelf;
-    pathPts.push([padL + u * plotW, yForDb(totalDb)]);
-  }
-
+  const eq = track.eq;
+  const rate = soundDeskAudio.peekContext()?.sampleRate ?? 48000;
+  const curve = useMemo(() => response([
+    ['highpass',eq.hpfHz,0,1], ['lowshelf',eq.lowHz,eq.lowGainDb,1],
+    ['peaking',eq.lowMidHz,eq.lowMidGainDb,eq.lowMidQ],
+    ['peaking',eq.highMidHz,eq.highMidGainDb,eq.highMidQ],
+    ['highshelf',eq.highHz,eq.highGainDb,1]
+  ],eq.bypass || track.chainBypass,rate),[eq,track.chainBypass,rate]);
+  const pathPts = Array.from(curve,(v,i)=>[padL+plotW*i/(curve.length-1),yForDb(v)]);
   const pathD = pathPts
     .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`)
     .join(' ');
@@ -188,7 +134,7 @@ function EqCurveGraph({
         onChangeBand(dragging, clampedDb, clampedHz);
       }}
       onPointerLeave={() => setHoverInfo(null)}
-      onPointerUp={() => setDragging(null)}
+      onLostPointerCapture={() => setDragging(null)}
     >
       {/* Alternating vertical frequency bands */}
       <rect x={xForFreq(20)} y={padT} width={xForFreq(100) - xForFreq(20)} height={plotH} fill="rgba(255,255,255,0.035)" />
@@ -250,9 +196,10 @@ function EqCurveGraph({
         return (
           <g
             key={keys[i]}
-            style={{ cursor: 'ns-resize' }}
+            style={{ cursor: detailed?'move':'pointer', touchAction:detailed?'none':'auto' }}
             onPointerDown={(e) => {
-              e.stopPropagation();
+              if (!detailed) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
               setDragging(keys[i]);
             }}
           >
@@ -584,7 +531,7 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
           <h2 className="fx-panel__title">
             {track.name} — {t('trackView.fxChainTitle')}
           </h2>
-          <p className="fx-panel__disclaimer">{t('trackView.startingPointsDisclaimer')}</p>
+          <details className="fx-panel__disclaimer"><summary>About presets</summary>{t('trackView.startingPointsDisclaimer')}</details>
         </div>
         <div className="fx-panel__actions">
           <button
@@ -618,8 +565,8 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
         </div>
       )}
 
+      <details><summary>{t('trackView.breakItTitle')}</summary>
       <div className="break-it-bar">
-        <span className="break-it-bar__label">{t('trackView.breakItTitle')}:</span>
         <button
           type="button"
           className="btn btn--ghost btn--sm"
@@ -643,6 +590,7 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
         </button>
       </div>
 
+      </details>
       <div className="channel-strip-rack">
         {track.fxOrder.map((fxId, idx) => renderStripSlot(fxId, idx))}
 
@@ -677,18 +625,9 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
       </div>
 
       {eqExpanded && (
-        <div
-          className="eq-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${track.name} EQ`}
-          onClick={() => setEqExpanded(false)}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') setEqExpanded(false);
-          }}
-        >
-          <div className="eq-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="eq-modal__head">
+        <dialog className="eq-modal" ref={node=>{ if(node && !node.open) node.showModal(); }}
+          aria-label={track.name+' EQ'} onCancel={()=>setEqExpanded(false)}>
+          <div className="eq-modal__head">
               <strong>
                 {track.name} — {t('trackView.fxNames.eq')}
               </strong>
@@ -701,9 +640,35 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
                 <X size={16} aria-hidden="true" />
               </button>
             </div>
-            <MixerEq engine={sharedSandboxAudio} />
-          </div>
-        </div>
+            {track.chainBypass && <p>Effects chain bypassed</p>}
+            <label>High pass {track.eq.hpfHz} Hz
+              <input type="range" min="20" max="400" step="5" value={track.eq.hpfHz}
+                onChange={e=>updateTrackEq(track.id,{hpfHz:+e.target.value})}/>
+            </label>
+            <EqCurveGraph track={track} detailed onChangeBand={(band,gain,hz)=>{
+              updateTrackEq(track.id,{[band+'GainDb']:gain,[band+'Hz']:hz});
+            }}/>
+            <div className="eq-modal__bands">
+              {(['low','lowMid','highMid','high'] as const).map((band,i)=>{
+                const label = ['Low','Low mid','High mid','High'][i];
+                const gain = track.eq[`${band}GainDb`];
+                const freq = track.eq[`${band}Hz`];
+                return <div key={band} className="eq-modal__band-card">
+                  <strong>{i+1} &middot; {label}</strong>
+                  <Dial label={label+' gain'} min={-12} max={12} step={.5} reset={0} value={gain} text={gain+' dB'}
+                    onChange={v=>updateTrackEq(track.id,{[band+'GainDb']:v})}/>{gain} dB
+                  <Dial label={label+' frequency'} min={25} max={18000} step={1} logarithmic value={freq} text={freq+' Hz'}
+                    onChange={v=>updateTrackEq(track.id,{[band+'Hz']:v})}/>{freq} Hz
+                  {(band==='lowMid'||band==='highMid') && <>
+                    <Dial label={label+' Q'} min={.3} max={8} step={.1} value={track.eq[`${band}Q`]} text={String(track.eq[`${band}Q`])}
+                      onChange={v=>updateTrackEq(track.id,{[band+'Q']:v})}/>Q {track.eq[`${band}Q`]}
+                  </>}
+                </div>;
+              })}
+            </div>
+            <button className="btn btn--outline" aria-pressed={track.eq.bypass}
+              onClick={()=>updateTrackEq(track.id,{bypass:!track.eq.bypass})}>{track.eq.bypass?'Enable EQ':'Bypass EQ'}</button>
+        </dialog>
       )}
     </section>
   );

@@ -762,6 +762,7 @@ input[type="range"]::-moz-range-thumb {
   margin: 0;
 }
 
+.home-workflow .home-hero__top > a {margin-top:18px}
 .home-workflow .home-hero__title {
   font-size: clamp(2.65rem, 6vw, 5rem);
   letter-spacing: -.065em;
@@ -2102,33 +2103,6 @@ input[type="range"]::-moz-range-thumb {
   text-align: center;
 }
 
-.rack-knob__dial {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, var(--dark-border), var(--dark-field) 75%);
-  border: 2px solid var(--border-hover);
-  cursor: ns-resize;
-  touch-action: none;
-}
-
-.rack-knob__dial.is-warn {
-  border-color: var(--primary);
-}
-
-.rack-knob__indicator {
-  position: absolute;
-  top: 4px;
-  left: 50%;
-  width: 2px;
-  height: 16px;
-  margin-left: -1px;
-  background: #F2F4F8;
-  border-radius: 2px;
-  transform-origin: 50% 18px;
-}
-
 .rack-knob__label {
   font-size: 0.72rem;
   color: var(--text-secondary);
@@ -2251,18 +2225,12 @@ input[type="range"]::-moz-range-thumb {
   pointer-events: none;
 }
 
-.eq-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  background: rgba(8, 10, 14, 0.82);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
+.eq-modal::backdrop {background:#080a0ed1}
+.eq-modal .eq-rack-svg {flex:none}
+.eq-modal__band-card {align-items:center}
 .eq-modal {
+  margin:auto;
+  color:var(--text);
   width: min(860px, 100%);
   max-height: 90vh;
   overflow-y: auto;
