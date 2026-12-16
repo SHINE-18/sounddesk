@@ -276,6 +276,7 @@ export default function MixerPage() {
           <ConsoleView meters={meters} />
         )}
 
+        <Link to="/analog?practice=balance#instrument-levels" className="btn btn--outline btn--sm workflow-instrument-link">Instrument level examples</Link>
         <TrackFxPanel grDb={selectedGrDb} />
       </div>
     </main>

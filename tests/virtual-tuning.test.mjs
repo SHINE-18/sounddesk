@@ -27,3 +27,14 @@ test('manual EQ changes only the modeled curve at the selected frequency',()=>{
   assert.ok(Math.abs(result.predicted.points[240].db-result.original.points[240].db+6)<1e-8);
   assert.ok(result.target.points.every(p=>p.db===0));
 });
+
+test('room target changes the score without applying a boost to the audio model',()=>{
+  const reference=virtualResponse(initialSetup,neutral);
+  const room=virtualResponse(initialSetup,neutral,'worship');
+  assert.deepEqual(room.predicted,reference.predicted);
+  assert.deepEqual(room.original,reference.original);
+  assert.equal(room.before,room.after);
+  const errors=room.original.points.map((p,i)=>(p.db-room.target.points[i].db)**2);
+  assert.equal(room.before, Math.sqrt(errors.reduce((sum,n)=>sum+n,0)/errors.length));
+  assert.notEqual(room.before,reference.before);
+});

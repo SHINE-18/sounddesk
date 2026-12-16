@@ -1,3 +1,6 @@
+import { HighPassDial } from './HighPassDial';
+import { Headphones, VolumeX } from 'lucide-react';
+import { Dial } from '../components/Dial';
 import { useT } from '../i18n';
 import { useMixerStore } from '../store/useMixerStore';
 
@@ -13,12 +16,14 @@ export function ConsoleView({ meters }: { meters: Record<string, number> }) {
     <section className="console-grid" aria-label={t('trackView.viewToggleConsole')}>
       {tracks.map((track) => {
         const selected = track.id === selectedTrackId;
+        const panText = track.pan === 0 ? 'C' : (track.pan < 0 ? 'L' : 'R') + Math.round(Math.abs(track.pan)*100);
         const level = meters[track.id] ?? 0;
 
         return (
           <div
             key={track.id}
             className={`card console-strip${selected ? ' is-selected' : ''}`}
+            onFocus={() => setSelectedTrackId(track.id)}
             onClick={() => setSelectedTrackId(track.id)}
           >
             <div className="console-strip__head">
@@ -31,64 +36,40 @@ export function ConsoleView({ meters }: { meters: Record<string, number> }) {
             </div>
 
             <div className="console-strip__control">
-              <label>{t('trackView.gain')}: {track.gainDb} dB</label>
-              <input
-                type="range"
-                min={-18}
-                max={18}
-                step={1}
-                value={track.gainDb}
-                onChange={(e) => updateTrack(track.id, { gainDb: Number(e.target.value) })}
-              />
+              <Dial cap="white" label={track.name+' '+t('trackView.gain')} min={-18} max={18} step={1} reset={0}
+                value={track.gainDb} text={track.gainDb+' dB'} onChange={gainDb=>updateTrack(track.id,{gainDb})}/>
+              <span>{t('trackView.gain')}<strong>{track.gainDb} dB</strong></span>
             </div>
-
             <div className="console-strip__control">
-              <label>HPF: {track.eq.hpfHz} Hz</label>
-              <input
-                type="range"
-                min={20}
-                max={400}
-                step={5}
-                value={track.eq.hpfHz}
-                onChange={(e) => updateTrackEq(track.id, { hpfHz: Number(e.target.value) })}
-              />
+              <HighPassDial label={track.name+' HPF'} value={track.eq.hpfHz} onChange={hpfHz=>updateTrackEq(track.id,{hpfHz})}/>
+              <span>HPF<strong>{track.eq.hpfHz} Hz</strong></span>
             </div>
-
             <div className="console-strip__control">
-              <label>
-                {t('trackView.pan')}:{' '}
-                {track.pan === 0 ? 'C' : track.pan < 0 ? `L${Math.round(-track.pan * 100)}` : `R${Math.round(track.pan * 100)}`}
-              </label>
-              <input
-                type="range"
-                min={-1}
-                max={1}
-                step={0.05}
-                value={track.pan}
-                onChange={(e) => updateTrack(track.id, { pan: Number(e.target.value) })}
-              />
+              <Dial cap="red" label={track.name+' '+t('trackView.pan')} min={-1} max={1} step={0.05} reset={0}
+                value={track.pan} text={panText} onChange={pan=>updateTrack(track.id,{pan})}/>
+              <span>{t('trackView.pan')}<strong>{panText}</strong></span>
             </div>
 
             <div className="console-strip__buttons">
               <button
                 type="button"
-                className={`strip-btn${track.mute ? ' is-mute' : ''}`}
+                aria-label={'Mute '+track.name} aria-pressed={track.mute} className={`strip-btn${track.mute ? ' is-mute' : ''}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   updateTrack(track.id, { mute: !track.mute });
                 }}
               >
-                {t('trackView.mute')}
+                <VolumeX size={13} aria-hidden="true"/> {t('trackView.mute')}
               </button>
               <button
                 type="button"
-                className={`strip-btn${track.solo ? ' is-solo' : ''}`}
+                aria-label={'Solo '+track.name} aria-pressed={track.solo} className={`strip-btn${track.solo ? ' is-solo' : ''}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   updateTrack(track.id, { solo: !track.solo });
                 }}
               >
-                {t('trackView.solo')}
+                <Headphones size={13} aria-hidden="true"/> {t('trackView.solo')}
               </button>
             </div>
 

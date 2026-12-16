@@ -1,5 +1,6 @@
-import { useRef } from 'react';
-import { Upload } from 'lucide-react';
+import { TrackWave, TrackSpectrum } from './TrackDisplay';
+import { useRef, useState, useEffect } from 'react';
+import { Headphones, VolumeX, Upload } from 'lucide-react';
 import { multitrackAudio } from '../audio-engine/multitrackEngine';
 import { useT } from '../i18n';
 import { useMixerStore } from '../store/useMixerStore';
@@ -9,7 +10,18 @@ export function TrackView({ onSeek }: { onSeek: (sec: number) => void }) {
   const tracks = useMixerStore((s) => s.tracks);
   const selectedTrackId = useMixerStore((s) => s.selectedTrackId);
   const playheadSec = useMixerStore((s) => s.playheadSec);
-  const zoomPxPerSec = useMixerStore((s) => s.zoomPxPerSec);
+  const zoom = useMixerStore((s) => s.zoomPxPerSec);
+  const viewport=useRef<HTMLDivElement>(null);
+  const [available,setAvailable]=useState(0);
+  useEffect(()=>{
+    const element=viewport.current!;
+    const observer=new ResizeObserver(()=>{
+      setAvailable(element.clientWidth-element.querySelector('.track-view__header-col')!.clientWidth-2);
+    });
+    observer.observe(element);
+    return ()=>observer.disconnect();
+  },[]);
+  const zoomPxPerSec=zoom*Math.max(1,available/(12*48));
   const loopEnabled = useMixerStore((s) => s.loopEnabled);
   const loopStartSec = useMixerStore((s) => s.loopStartSec);
   const loopEndSec = useMixerStore((s) => s.loopEndSec);
@@ -25,34 +37,42 @@ export function TrackView({ onSeek }: { onSeek: (sec: number) => void }) {
     origDur: number;
   } | null>(null);
 
-  const timelineWidthPx = Math.max(640, 12 * zoomPxPerSec);
+  const [error,setError]=useState('');
+  const playing=useMixerStore(s=>s.isPlaying);
+  const selected=tracks.find(track=>track.id===selectedTrackId);
+  const seconds=Math.ceil(Math.max(12,...tracks.map(t=>t.clip.startSec+t.clip.durationSec)));
+  const timelineWidthPx = seconds * zoomPxPerSec;
+  const tickStep=Math.max(1,Math.ceil(42/zoomPxPerSec),Math.ceil(seconds/1000));
 
   const handleFileLoad = async (trackId: string, file?: File) => {
     if (!file) return;
-    const res = await multitrackAudio.loadTrackFile(trackId, file);
-    updateTrack(trackId, { name: file.name.replace(/\.[^.]+$/, '') });
-    updateTrackClip(trackId, {
-      durationSec: res.durationSec,
-      sourceDurationSec: res.durationSec,
-      peaks: res.peaks,
-    });
+    setError('');
+    try {
+      const res = await multitrackAudio.loadTrackFile(trackId, file);
+      updateTrack(trackId, { name: file.name.replace(/\.[^.]+$/, '') });
+      updateTrackClip(trackId, {revision:Date.now(),durationSec:res.durationSec,sourceDurationSec:res.durationSec});
+      setSelectedTrackId(trackId);
+    } catch {
+      setError('Could not open this audio file. Try a WAV or MP3 file.');
+    }
   };
 
   return (
     <section className="card track-view" aria-label={t('trackView.viewToggleTrack')}>
-      <div className="track-view__scroll">
+      {error && <p role="alert">{error}</p>}
+      <div ref={viewport} className="track-view__scroll">
         <div className="track-view__ruler-row">
           <div className="track-view__header-col">Tracks</div>
           <div
             className="track-view__ruler"
-            style={{ width: timelineWidthPx }}
+            style={{ width: timelineWidthPx, backgroundSize: zoomPxPerSec+'px 100%' }}
             onClick={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               const sec = Math.max(0, (e.clientX - rect.left) / zoomPxPerSec);
               onSeek(sec);
             }}
           >
-            {Array.from({ length: 13 }, (_, sec) => (
+            {Array.from({length:Math.ceil(seconds/tickStep)},(_,i)=>i*tickStep).map(sec => (
               <span
                 key={sec}
                 className="track-view__tick"
@@ -80,7 +100,7 @@ export function TrackView({ onSeek }: { onSeek: (sec: number) => void }) {
         {tracks.map((track) => {
           const selected = track.id === selectedTrackId;
           const clipLeft = track.clip.startSec * zoomPxPerSec;
-          const clipWidth = Math.max(24, track.clip.durationSec * zoomPxPerSec);
+          const clipWidth = Math.max(1, track.clip.durationSec * zoomPxPerSec);
 
           return (
             <div
@@ -100,34 +120,36 @@ export function TrackView({ onSeek }: { onSeek: (sec: number) => void }) {
                 <div className="track-row__controls">
                   <button
                     type="button"
-                    className={`strip-btn${track.mute ? ' is-mute' : ''}`}
+                    aria-label={'Mute '+track.name} aria-pressed={track.mute} className={`strip-btn${track.mute ? ' is-mute' : ''}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       updateTrack(track.id, { mute: !track.mute });
                     }}
                   >
-                    {t('trackView.mute')}
+                    <VolumeX size={13} aria-hidden="true"/> {t('trackView.mute')}
                   </button>
                   <button
                     type="button"
-                    className={`strip-btn${track.solo ? ' is-solo' : ''}`}
+                    aria-label={'Solo '+track.name} aria-pressed={track.solo} className={`strip-btn${track.solo ? ' is-solo' : ''}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       updateTrack(track.id, { solo: !track.solo });
                     }}
                   >
-                    {t('trackView.solo')}
+                    <Headphones size={13} aria-hidden="true"/> {t('trackView.solo')}
                   </button>
                   <label
                     className="strip-btn strip-btn--upload"
-                    title={t('trackView.loadFile')}
+                    title={playing?'Pause to replace audio':t('trackView.loadFile')}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Upload size={11} aria-hidden="true" />
+                    <Upload size={15} aria-hidden="true" />
                     <input
                       type="file"
                       accept="audio/*"
-                      className="file-input-hidden"
+                      className="track-upload"
+                      disabled={playing}
+                      aria-label={'Load audio for '+track.name}
                       onChange={(e) => {
                         void handleFileLoad(track.id, e.target.files?.[0]);
                         e.target.value = '';
@@ -139,7 +161,7 @@ export function TrackView({ onSeek }: { onSeek: (sec: number) => void }) {
 
               <div
                 className="track-row__lane"
-                style={{ width: timelineWidthPx }}
+                style={{ width: timelineWidthPx, backgroundSize: zoomPxPerSec+'px 100%' }}
                 onPointerMove={(e) => {
                   const d = dragRef.current;
                   if (!d || d.trackId !== track.id) return;
@@ -160,6 +182,7 @@ export function TrackView({ onSeek }: { onSeek: (sec: number) => void }) {
                     });
                   }
                 }}
+                onPointerCancel={()=>{dragRef.current=null}}
                 onPointerUp={() => {
                   dragRef.current = null;
                 }}
@@ -184,6 +207,7 @@ export function TrackView({ onSeek }: { onSeek: (sec: number) => void }) {
                   onPointerDown={(e) => {
                     e.stopPropagation();
                     setSelectedTrackId(track.id);
+                    e.currentTarget.setPointerCapture(e.pointerId);
                     dragRef.current = {
                       trackId: track.id,
                       mode: 'move',
@@ -193,22 +217,14 @@ export function TrackView({ onSeek }: { onSeek: (sec: number) => void }) {
                     };
                   }}
                 >
-                  <div className="track-clip__peaks" aria-hidden="true">
-                    {track.clip.peaks.map((p, i) => (
-                      <span
-                        key={i}
-                        style={{
-                          height: `${Math.round(p * 100)}%`,
-                          background: track.color,
-                        }}
-                      />
-                    ))}
-                  </div>
+                  <TrackWave version={track.clip.revision??0} id={track.id} role={track.role} color={track.color} width={clipWidth}
+                    offset={track.clip.offsetSec} duration={track.clip.durationSec}/>
                   <div
                     className="track-clip__trim-handle"
                     title="Trim clip"
                     onPointerDown={(e) => {
                       e.stopPropagation();
+                      e.currentTarget.setPointerCapture(e.pointerId);
                       dragRef.current = {
                         trackId: track.id,
                         mode: 'trim',
@@ -229,6 +245,7 @@ export function TrackView({ onSeek }: { onSeek: (sec: number) => void }) {
           );
         })}
       </div>
+      {selected && <TrackSpectrum id={selected.id} name={selected.name} color={selected.color} playing={playing}/>}
     </section>
   );
 }

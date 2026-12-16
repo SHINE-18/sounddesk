@@ -1,3 +1,4 @@
+import { targetLevel, type RoomTarget } from './roomTarget.ts';
 export interface Point { hz: number; db: number; phase: number }
 export interface Trace { name: string; points: Point[]; delayMs?: number; correlation?: number; coherence?: { hz:number; value:number }[] }
 export interface EqFilter { hz: number; gain: number; q: number }
@@ -210,10 +211,10 @@ export function eqSuggestions(trace: Trace) {
   return results;
 }
 
-export function modelEq(trace: Trace, tilt: number, low: number, high: number) {
-  if (!Number.isFinite(tilt) || !Number.isFinite(low) || !Number.isFinite(high) || low < 20 || high > 20000 || low >= high || trace.points.length < 3) return null;
+export function modelEq(trace: Trace, tilt: RoomTarget, low: number, high: number) {
+  if ((tilt !== 'worship' && !Number.isFinite(tilt)) || !Number.isFinite(low) || !Number.isFinite(high) || low < 20 || high > 20000 || low >= high || trace.points.length < 3) return null;
   const range = trace.points.filter(point => point.hz >= low && point.hz <= high);
-  const tiltAt = (hz: number) => tilt * Math.log2(hz / 1000);
+  const tiltAt = (hz: number) => targetLevel(hz,tilt);
   const readings: Point[] = [];
   for (let hz = low; hz <= high; hz *= 2 ** (1 / 12)) {
     const point = interpolate(trace, hz);

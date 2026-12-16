@@ -1,4 +1,5 @@
-﻿import { soundDeskAudio } from './audioEngine';
+﻿import type { Kit, Clip } from './sessions';
+import { soundDeskAudio } from './audioEngine';
 import { buildSyntheticStemBuffer } from './multitrackEngine';
 
 import { defaults as neutral, type Strip } from './practice';
@@ -7,7 +8,7 @@ export const names = ['Drums','Bass','Keys'];
 
 export type Band = [BiquadFilterType, number, number, number];
 export function settings(s: Strip): Band[] {
-  return [['lowshelf',100,s.low,1], ['peaking',s.frequency,s.mid,s.q], ['highshelf',6000,s.high,1]];
+  return [['lowshelf',100,s.low,1], ['peaking',s.frequency,s.mid,s.q], ['highshelf',10000,s.high,1]];
 }
 
 // Measure the target response with the same Web Audio filters as playback.
@@ -30,15 +31,38 @@ export function response(bands: Band[], bypass: boolean, rate: number) {
   return db;
 }
 
-export function makeLoop(ctx: AudioContext, vocal:AudioBuffer|null) {
+const trio = new WeakMap<AudioContext, Promise<AudioBuffer[]>>();
+function trioBuffers(ctx:AudioContext) {
+  const cached=trio.get(ctx);
+  if(cached) return cached;
+  const loading=Promise.all(['drums','bass','keys'].map(async instrument=>{
+    const res=await fetch('/assets/practice/'+instrument+'.wav');
+    if(!res.ok) throw Error('Missing practice track');
+    return ctx.decodeAudioData(await res.arrayBuffer());
+  })).catch(error=>{trio.delete(ctx);throw error;});
+  trio.set(ctx,loading);
+  return loading;
+}
+
+export async function practiceBuffers(ctx:AudioContext,kit:Kit,clips:(Clip|null)[]) {
+  const band=kit==='trio' && clips.some(c=>!c)?await trioBuffers(ctx):null;
+  const roles=[['kick','snare'],['bass'],['keys']] as const;
+  return roles.map((group,i)=>{
+    const clip=clips[i];
+    if(clip) return [clip.buffer];
+    if(band) return [band[i]];
+    return group.map(role=>buildSyntheticStemBuffer(ctx,role,16*60/88));
+  });
+}
+
+export function makeLoop(ctx: AudioContext, buffers:AudioBuffer[][]) {
   const output = ctx.createGain();
   output.gain.value = .28;
   const quiz = ctx.createBiquadFilter();
   quiz.type = 'peaking';
   quiz.Q.value = 1.3;
   output.connect(quiz);
-  const roles = [['kick','snare'],['bass'],['keys']] as const;
-  const channels = roles.map((group,index) => {
+  const channels = buffers.map(group => {
     const gain = ctx.createGain(), meter = ctx.createAnalyser();
     meter.fftSize = 4096;
     const filters = settings(neutral).map(([type]) => {
@@ -50,9 +74,9 @@ export function makeLoop(ctx: AudioContext, vocal:AudioBuffer|null) {
     const compressor = ctx.createDynamicsCompressor();
     compressor.knee.value = 0;
     gain.connect(meter).connect(filters[0]).connect(filters[1]).connect(filters[2]).connect(compressor).connect(pan).connect(level).connect(output);
-    const sources = group.map(role => {
+    const sources = group.map(buffer => {
       const source = ctx.createBufferSource();
-      source.buffer = index===2 && vocal ? vocal : buildSyntheticStemBuffer(ctx,role,16*60/88);
+      source.buffer = buffer;
       source.loop = true;
       source.connect(gain);
       return source;

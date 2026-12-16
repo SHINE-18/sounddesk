@@ -1,3 +1,5 @@
+import type { RoomTarget } from '../../audio/roomTarget';
+import { Link } from 'react-router-dom';
 ﻿import { memo, useState } from 'react';
 import { Dial } from '../Dial';
 import { initialSetup, venues, virtualResponse, type Setup } from '../../audio/virtualTuning';
@@ -10,7 +12,7 @@ export function BandControls({band,set}:{band:EqFilter;set:(next:EqFilter)=>void
     {([['hz','Frequency',30,16000,1,' Hz'],['gain','EQ gain',-12,12,.5,' dB'],['q','Q',.3,10,.1,'']] as const).map(([key,label,min,max,step,unit])=>{
       const text=band[key]+unit;
       return <div key={key}>
-        <Dial {...{label,min,max,step,text}} logarithmic={key==='hz'} color="#23775d"
+        <Dial cap="blue" {...{label,min,max,step,text}} logarithmic={key==='hz'} color="#23775d"
           value={band[key]} reset={flatBand[key]} onChange={v=>set({...band,[key]:v})}/>
         <span>{label}<b>{text}</b></span>
       </div>;
@@ -42,15 +44,15 @@ export function Guide({tips=fieldTips}:{tips?:string[]}) {
   </div>;
 }
 
-export const TuningLab = memo(function TuningLab() {
+export const TuningLab = memo(function TuningLab({target,changeTarget}:{target:RoomTarget;changeTarget:(target:RoomTarget)=>void}) {
   const [reset,setReset]=useState(0);
   const [s,set]=useState(initialSetup);
   const [band,setBand]=useState(flatBand);
   const room=venues[s.venue];
-  const result=virtualResponse(s,band);
+  const result=virtualResponse(s,band,target);
   const shift=result.offset;
   const tips=[
-    'Adjust System gain until most of the blue line sits near the yellow target.',
+    'Match the overall level first. Compare the blue line with the dashed target near 1 kHz.',
     'Invert the sub and watch the crossover region. Compare both positions, then return to normal polarity.',
     Math.abs(shift)<.05?'The direct paths match. Keep delay at zero.':
       'Try delaying the '+(shift>0?'sub':'main')+' by '+Math.abs(shift).toFixed(1)+' ms to align direct arrivals.',
@@ -67,7 +69,7 @@ export const TuningLab = memo(function TuningLab() {
   return <section className="lc-panel lc-pad">
     <div className="lc-panel-head">
       <div><span className="lc-kicker">Simulation · No microphone needed</span><h2>Virtual tuning lab</h2></div>
-      <button className="lc-btn" onClick={()=>{set(initialSetup);setBand(flatBand);setReset(n=>n+1);}}>Reset lab</button>
+      <button className="lc-btn" onClick={()=>{changeTarget(0);set(initialSetup);setBand(flatBand);setReset(n=>n+1);}}>Reset lab</button>
     </div>
     <Guide key={reset} tips={tips}/>
     <div className="lc-lab-grid">
@@ -97,7 +99,16 @@ export const TuningLab = memo(function TuningLab() {
         {slider('micY','Mic depth',18,92,1,' m',room.depth/100)}
       </div>
       <div>
-        <ResponsePlot traces={[result.original,result.target,result.predicted]} phase={false} label="Original, flat target and predicted response in dB"/>
+        <label className="lc-field">Room EQ target
+          <select value={target} onChange={e=>changeTarget(e.target.value==='worship'?'worship':Number(e.target.value))}>
+            <option value="0">Flat</option>
+            <option value="worship">Collaborate Worship · Room EQ</option>
+            <option value="-1">Gentle tilt (−1 dB/octave)</option>
+            <option value="-2">Steeper tilt (−2 dB/octave)</option>
+          </select>
+        </label>
+        {target==='worship' && <p className="lc-note">The dashed target rises below 500 Hz and dips near 3 kHz. Compare the shape across seats before adjusting EQ. <Link to="/tuning-guide#room-curve">Explore the curve</Link></p>}
+        <ResponsePlot traces={[result.original,result.target,result.predicted]} phase={false} label="Original, room target and predicted response in dB"/>
         <div className="lc-actions lc-eq-legend"><span>Original</span><span>Target</span><span>Predicted</span></div>
         <p>Target error · {result.before.toFixed(1)} → {result.after.toFixed(1)} dB RMS</p>
         <BandControls band={band} set={setBand}/>

@@ -1,3 +1,4 @@
+import { Account } from './Account';
 ﻿import { useEffect, useRef, useState } from 'react';
 import { AudioLines, ChevronDown, Menu, X, Activity } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
@@ -65,6 +66,7 @@ export function Navbar() {
           <Activity size={16}/> Measure
         </Link>
       </div>
+      <Account/>
     </div>
   </nav>;
 }

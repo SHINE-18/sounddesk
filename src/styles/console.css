@@ -1,0 +1,74 @@
+﻿.analog header {flex-wrap:wrap;padding-top:25px}
+.analog header select {font:600 13px var(--font-body);border:1px solid #638079;border-radius:6px;background:#fff;color:#19332d;padding:8px;cursor:pointer}
+.analog header a {margin-left:auto}
+.an-tools {flex-wrap:wrap}
+.hardware {
+  gap:0;padding:12px;border:1px solid #0a0c0e;border-radius:10px;
+  background:linear-gradient(#555c61,#16191c 3%,#101113 96%,#292c30 99%,#090a0b);
+  box-shadow:inset 3px 0 5px #000a,inset -3px 0 5px #000a,0 5px 7px #0005;
+}
+.hardware .an-strip {
+  display:grid;grid-template-columns:minmax(0,1fr) 105px;grid-template-rows:auto auto 1fr auto auto;
+  gap:8px;padding:12px;border-radius:0;border:0;border-inline:1px solid #3075ac;
+  background:linear-gradient(#393e43,#1a1e22 95px,#0b0d10 103px,#202429 111px,#16191c 96%,#101114);
+  font:600 12px Arial,sans-serif;letter-spacing:.035em;color:#ccd3d9;
+}
+.hardware .an-name {grid-column:1/-1;background:#121518;border-radius:3px;overflow-wrap:anywhere}
+.hardware .jack {grid-row:2;display:flex;gap:12px;align-items:center;padding-left:6px;font-size:10px}
+.jack i {
+  width:42px;height:42px;border-radius:50%;border:3px solid #08090b;
+  background:radial-gradient(circle at 50% 72%,black 5%,transparent 7%),radial-gradient(circle at 29% 36%,black 5%,transparent 7%),radial-gradient(circle at 71% 36%,black 5%,transparent 7%),radial-gradient(#030405 26%,#272a2c 28% 52%,#07090a 54%);
+  box-shadow:0 1px 1px #ffffff56,inset 0 2px 3px #666;
+}
+.hardware .an-controls {display:flex;flex-direction:column;gap:3px;grid-row:3/6;grid-column:1;margin:4px 0 0}
+.hardware .an-control {--dial-size:60px;gap:9px;text-transform:uppercase;font-size:11px}
+.hardware .an-gain {padding-bottom:3px;border-color:#45515b}
+.hardware .an-control output {color:#8ce4a7!important;text-transform:none;font-size:12px}
+.hardware .an-gain output {color:#eee!important}
+.hardware .an-pan output {color:#ff907e!important}
+.hardware .an-strip {position:relative}
+.hardware .an-meter {position:absolute;top:69px;right:12px;width:105px;text-align:center}
+.an-bank {--tick:#c1c7ca}
+.hardware .an-buttons,.hardware .an-comp-status,.hardware .an-level {grid-column:2}
+.hardware .an-buttons {grid-row:4;gap:6px;border-top:6px double #317ec1;padding-top:12px}
+.hardware .an-buttons button {
+  background:linear-gradient(#767c80,#42484d);border:2px solid #121415;border-radius:4px;
+  flex-direction:column;gap:2px;padding:3px;box-shadow:inset 0 2px 2px #fff5,0 2px 3px #0009;font:700 11px Arial;text-transform:uppercase;
+}
+.hardware .an-buttons button[aria-pressed=true] {background:#ffb53e;box-shadow:0 0 9px #ffb53e80,inset 0 0 6px #fff}
+.hardware .an-buttons button:first-child[aria-pressed=true] {background:#ff7865}
+.hardware .an-level {grid-row:5;flex-direction:column;position:relative;gap:7px;font:12px/16px var(--font-mono);margin:0}
+.hardware .an-level input {
+  flex:none;appearance:none;writing-mode:vertical-lr;direction:rtl;height:302px;width:46px;margin-left:26px;
+  background:linear-gradient(90deg,#000,#090909 80%,#555) center/7px 100% no-repeat;
+  --silver:linear-gradient(#eef1f1,#818789 12%,#d7dcde 25%,#fff 45%,#15191c 46% 54%,#fff 55%,#b5bbbe 78%,#777e83 90%,#eee);
+  --cap:repeating-linear-gradient(#0002 0 1px,transparent 1px 4px),var(--silver);
+}
+.hardware .an-level input::-webkit-slider-thumb {width:31px;height:38px;background:var(--cap);box-shadow:2px 4px 5px #000c}
+.hardware .an-level input::-moz-range-thumb {width:31px;height:38px;background:var(--cap);box-shadow:2px 4px 5px #000c}
+.hardware .scale {position:absolute;top:34px;height:280px;left:6px;display:flex;flex-direction:column;justify-content:space-between;text-align:right;font-size:10px;pointer-events:none}
+.hardware .scale i {font-style:normal}
+.hardware .scale i::after {content:'';display:inline-block;vertical-align:middle;width:19px;margin-left:5px;height:1px;background:#adb3ba}
+@media(max-width:930px){
+  .hardware .an-strip:not(.focused){display:none}
+  .hardware .an-strip {grid-template-columns:minmax(0,1fr) 105px}
+  .hardware {max-width:420px;margin-inline:auto;padding:5px}
+}
+@media(max-width:400px){
+  .hardware .an-strip {padding:7px;gap:4px}
+  .hardware .an-control {gap:4px;font-size:10px}
+  .hardware .an-meter {right:7px}
+  .an-tools select {max-width:99px}
+  .analog header a {font-size:12px}
+}
+
+
+.an-dial-wrap {flex:none}
+.hardware .an-dial-wrap {position:relative;padding:7px 9px 12px}
+.hardware .an-legends {position:absolute;inset:0;pointer-events:none;color:#dae0e2;text-transform:none}
+.an-legends i {position:absolute;font:600 10px/1 Arial;bottom:2px;left:4px}
+.an-legends i:nth-child(2) {left:auto;right:4px}
+.an-legends i:nth-child(3) {bottom:auto;top:0;left:16px}
+.an-legends i:nth-child(4) {bottom:auto;top:6px;left:auto;right:0}
+.hardware .an-frequency .an-dial-wrap {padding-top:12px}
+@media(max-width:370px){.hardware .an-control{--dial-size:48px}.hardware .an-strip{grid-template-columns:minmax(0,1fr) 95px}}

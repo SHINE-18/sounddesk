@@ -10,7 +10,7 @@
 .an-desk :is(button,select) {display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;border:1px solid #566660;border-radius:6px;background:#283733;color:#eff7f4;font:600 13px var(--font-body);padding:7px 12px;min-height:38px}
 .an-desk button:hover {border-color:#a9c6bc}
 .an-desk button[aria-pressed=true] {background:#ffd396;color:#172921}
-.an-desk .an-play,.an-desk .an-name[aria-pressed=true] {background:#a2f1d1;color:#102e24}
+.an-desk .an-save,.an-desk .an-play,.an-desk .an-name[aria-pressed=true] {background:#a2f1d1;color:#102e24}
 .an-monitor {background:#101a1b;position:sticky;top:54px;z-index:2;border-radius:8px;padding:10px 14px;box-shadow:0 3px 6px #0004}
 .an-tools strong {margin-right:auto;font-size:15px}
 .an-plot {margin:8px 22px 23px 38px;height:clamp(115px,20vh,200px);position:relative;font:11px var(--font-mono);color:#bccdc7}
@@ -75,3 +75,23 @@
   .an-practice select:first-child {font-size:14px}
   .an-practice span {font-size:12px}
 }
+
+.an-desk select,.an-desk button,.an-tools span {max-width:100%;overflow-wrap:anywhere}
+.an-tools select {min-width:0;max-width:35%}
+.an-practice .an-session-open {margin-left:auto}
+.an-library {color:#edf6f2;background:#1c2b2b;margin:auto;padding:22px;border:1px solid #58716b;border-radius:12px;width:min(560px,94vw);max-height:85dvh}
+.an-library::backdrop {background:#061714b8}
+.an-library :is(h2,h3) {color:inherit}
+.an-library h3 {margin:24px 0 10px}
+.an-library fieldset {border:none;min-width:0}
+.an-library input {display:block;width:100%;font:inherit;background:#101a1b;border:1px solid #58716b;border-radius:6px;padding:11px;margin:6px 0 12px}
+.an-library p,.an-library small {color:#c4d6cf;font-size:.86rem;margin:12px 0}
+.an-library small {display:block;margin:2px 0}
+.an-library-row {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.an-library-row h2 {margin-right:auto;font-size:1.25rem}
+.an-library-row>div {flex:1 1 160px;overflow-wrap:anywhere}
+.an-library h3~.an-library-row {border-top:1px solid #415a53;padding:10px 0}
+.an-desk button:disabled {opacity:.56;cursor:default}
+@media(max-width:600px){.an-practice .an-session-open {margin-left:0}.an-practice>span {font-size:12px}}
+
+.an-practice fieldset {border:0;min-width:0;overflow-wrap:anywhere}

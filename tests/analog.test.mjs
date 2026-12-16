@@ -1,6 +1,6 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults, validMix, gainResult, compressedLevel, choices, newQuestion} from '../src/audio-engine/practice.ts';
+import {limits, recallStrips, defaults, validMix, gainResult, compressedLevel, choices, newQuestion} from '../src/audio-engine/practice.ts';
 
 test('analog snapshots reject missing, malformed and unsafe parameters',()=>{
   const mix=[defaults,defaults,defaults];
@@ -26,4 +26,13 @@ test('every ear training question has a selectable frequency and gain',()=>{
     assert.ok(choices.includes(q.frequency));
     assert.equal(Math.abs(q.gain),9);
   }
+});
+
+test('console EQ accepts full boost and cut and adapts older sweeps on recall',()=>{
+  const mix=[120,1000,8000].map(frequency=>({...defaults,frequency,high:15,low:-15,mid:15}));
+  assert.ok(validMix(mix));
+  assert.deepEqual(limits.frequency,[250,5000]);
+  assert.deepEqual(recallStrips(mix).map(s=>s.frequency),[250,1000,5000]);
+  assert.equal(mix[0].frequency,120);
+  assert.ok(!validMix([{...defaults,high:16},defaults,defaults]));
 });

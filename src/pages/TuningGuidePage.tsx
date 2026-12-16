@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { RoomCurve } from '../components/live/RoomCurve';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AudioLines, ListChecks, Search } from 'lucide-react';
 import { measureLink, tuningPaths, tuningTools } from '../data/tuningGuide';
@@ -16,6 +17,9 @@ function readProgress(): string[] {
 }
 
 export default function TuningGuidePage() {
+  useEffect(()=>{
+    if(window.location.hash==='#room-curve') document.getElementById('room-curve')?.scrollIntoView();
+  },[]);
   const [params, setParams] = useSearchParams();
   const [checked, setChecked] = useState(readProgress);
   const [query, setQuery] = useState('');
@@ -40,6 +44,7 @@ export default function TuningGuidePage() {
           <p className="tune-guide__intro">Choose what you’re tuning. Follow the measurements, learn what each reading means and check your work at real listening positions.</p>
           <div className="tune-guide__actions">
             <a href="#tuning-steps" className="tune-guide__primary">Choose your setup</a>
+            <a href="#room-curve">Room EQ curve</a>
             <Link to={measureLink('alignment', 'auto-eq')}>Try the EQ example</Link>
           </div>
         </div>
@@ -53,6 +58,7 @@ export default function TuningGuidePage() {
         </aside>
       </header>
 
+      <RoomCurve/>
       <section id="tuning-steps" className="tune-guide__workflow">
         <div className="tune-guide__inner">
           <h2>Choose your setup</h2>

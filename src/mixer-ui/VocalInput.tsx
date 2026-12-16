@@ -1,7 +1,9 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import { soundDeskAudio } from '../audio-engine/audioEngine';
 
-export function VocalInput({load,stop,busy,duration}:{duration?:number;busy:(value:boolean)=>void;load:(buffer:AudioBuffer)=>void;stop:()=>void}) {
+import type { Clip } from '../audio-engine/sessions';
+
+export function VocalInput({load,stop,busy,duration,channel}:{duration?:number;channel?:number;busy:(value:boolean)=>void;load:(clip:Clip)=>void;stop:()=>void}) {
   const [phase,setPhase] = useState<'ready'|'waiting'|'recording'|'decoding'>('ready');
   const [error,setError] = useState('');
   useEffect(()=>{
@@ -33,7 +35,7 @@ export function VocalInput({load,stop,busy,duration}:{duration?:number;busy:(val
       if(blob.size>30*1024*1024) throw Error();
       const ctx = await soundDeskAudio.ensureRunning();
       const buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
-      if(version.current===id) load(buffer);
+      if(version.current===id) load({buffer,blob,name:blob instanceof File?blob.name:'Mic recording'});
     } catch {
       if(version.current===id) setError('Could not decode audio. Try a WAV or MP3 under 30 MB.');
     } finally {
@@ -73,8 +75,8 @@ export function VocalInput({load,stop,busy,duration}:{duration?:number;busy:(val
     }
   }
   return <>
-    <p>{duration ? 'Vocal loaded ('+duration.toFixed(1)+' s). Try a gentle cut near 250 Hz.' : 'Replace Keys with a vocal and listen solo. Audio stays in this tab.'}</p>
-    <input aria-label="Vocal file" type="file" accept="audio/*" disabled={phase!=='ready'}
+    <p>{channel!==undefined ? 'Replace channel '+(channel+1)+' with a file or microphone recording. Each track loops at its own length.' : duration ? 'Vocal loaded ('+duration.toFixed(1)+' s). Try a gentle cut near 250 Hz.' : 'Replace Keys with a vocal and listen solo. Save a session to keep the recording.'}</p>
+    <input aria-label={channel===undefined?"Vocal file":"Instrument file"} type="file" accept="audio/*" disabled={phase!=='ready'}
       onChange={e=>{
         const file=e.target.files?.[0];
         e.target.value='';

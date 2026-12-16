@@ -1,3 +1,4 @@
+import { HighPassDial } from './HighPassDial';
 import { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -24,6 +25,7 @@ import { useMixerStore, type MixerTrackState } from '../store/useMixerStore';
 import { useStationStore } from '../store/useStationStore';
 
 interface KnobProps {
+  cap?: 'amber'|'blue'|'violet';
   label: string;
   why: string;
   value: number;
@@ -32,12 +34,12 @@ interface KnobProps {
   onChange: (val: number) => void;
 }
 
-function RotaryKnob({ label, why, value, range, displayValue, onChange }: KnobProps) {
+function RotaryKnob({ cap, label, why, value, range, displayValue, onChange }: KnobProps) {
   const { t } = useT();
   const outside = isOutsideTypicalRange(value, range);
   return (
     <div className="rack-knob" title={`${why}\n${t('trackView.typicalZoneLabel', { min: range.typicalMin, max: range.typicalMax, unit: range.unit })}`}>
-      <Dial label={label} value={value} text={displayValue} min={range.min} max={range.max}
+      <Dial cap={cap} label={label} value={value} text={displayValue} min={range.min} max={range.max}
         step={range.step} color={outside?'#d28225':'#208365'} onChange={onChange}/>
       <div className="rack-knob__label">{label}</div>
       <div className={`rack-knob__val${outside ? ' is-warn' : ''}`}>{displayValue}</div>
@@ -352,7 +354,7 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
         <div className="strip-slot__body">
           {fxId === 'gate' && (
             <div className="rack-knob-grid">
-              <RotaryKnob
+              <RotaryKnob cap="violet"
                 label={t('trackView.controls.gateThreshold')}
                 why={t('trackView.controls.gateThresholdWhy')}
                 value={track.gate.thresholdDb}
@@ -360,7 +362,7 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
                 displayValue={`${track.gate.thresholdDb} dB`}
                 onChange={(v) => updateTrackGate(track.id, { thresholdDb: v })}
               />
-              <RotaryKnob
+              <RotaryKnob cap="violet"
                 label={t('trackView.controls.gateRange')}
                 why={t('trackView.controls.gateRangeWhy')}
                 value={track.gate.rangeDb}
@@ -368,7 +370,7 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
                 displayValue={`${track.gate.rangeDb} dB`}
                 onChange={(v) => updateTrackGate(track.id, { rangeDb: v })}
               />
-              <RotaryKnob
+              <RotaryKnob cap="violet"
                 label={t('trackView.controls.gateAttack')}
                 why={t('trackView.controls.gateAttackWhy')}
                 value={track.gate.attackMs}
@@ -376,7 +378,7 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
                 displayValue={`${track.gate.attackMs} ms`}
                 onChange={(v) => updateTrackGate(track.id, { attackMs: v })}
               />
-              <RotaryKnob
+              <RotaryKnob cap="violet"
                 label={t('trackView.controls.gateRelease')}
                 why={t('trackView.controls.gateReleaseWhy')}
                 value={track.gate.releaseMs}
@@ -418,15 +420,8 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
               <div className="eq-band-rows">
                 <div className="eq-band-row">
                   <span>HPF</span>
-                  <input
-                    type="range"
-                    min={CONTROL_RANGES.eqHpfHz.min}
-                    max={CONTROL_RANGES.eqHpfHz.max}
-                    step={CONTROL_RANGES.eqHpfHz.step}
-                    value={track.eq.hpfHz}
-                    aria-label={t('trackView.controls.eqHpf')}
-                    onChange={(e) => updateTrackEq(track.id, { hpfHz: Number(e.target.value) })}
-                  />
+                  <HighPassDial label={t('trackView.controls.eqHpf')} value={track.eq.hpfHz}
+                    onChange={hpfHz=>updateTrackEq(track.id,{hpfHz})}/>
                   <span>{track.eq.hpfHz} Hz</span>
                 </div>
                 {[
@@ -437,15 +432,8 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
                 ].map((b) => (
                   <div key={b.id} className="eq-band-row">
                     <span>{b.id}</span>
-                    <input
-                      type="range"
-                      min={-12}
-                      max={12}
-                      step={0.5}
-                      value={b.val}
-                      aria-label={b.id}
-                      onChange={(e) => updateTrackEq(track.id, { [b.key]: Number(e.target.value) })}
-                    />
+                    <Dial label={b.id} min={-12} max={12} step={0.5} reset={0} value={b.val}
+                      text={b.val+' dB'} onChange={v=>updateTrackEq(track.id,{[b.key]:v})}/>
                     <span>{b.val > 0 ? `+${b.val}` : b.val} dB</span>
                   </div>
                 ))}
@@ -462,7 +450,7 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
                 bypassed={track.comp.bypass || track.chainBypass}
               />
               <div className="rack-knob-grid">
-                <RotaryKnob
+                <RotaryKnob cap="amber"
                   label={t('trackView.controls.compThreshold')}
                   why={t('trackView.controls.compThresholdWhy')}
                   value={track.comp.thresholdDb}
@@ -470,7 +458,7 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
                   displayValue={`${track.comp.thresholdDb} dB`}
                   onChange={(v) => updateTrackComp(track.id, { thresholdDb: v })}
                 />
-                <RotaryKnob
+                <RotaryKnob cap="amber"
                   label={t('trackView.controls.compRatio')}
                   why={t('trackView.controls.compRatioWhy')}
                   value={track.comp.ratio}
@@ -478,7 +466,7 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
                   displayValue={`${track.comp.ratio.toFixed(1)}:1`}
                   onChange={(v) => updateTrackComp(track.id, { ratio: v })}
                 />
-                <RotaryKnob
+                <RotaryKnob cap="amber"
                   label={t('trackView.controls.compAttack')}
                   why={t('trackView.controls.compAttackWhy')}
                   value={track.comp.attackMs}
@@ -486,7 +474,7 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
                   displayValue={`${track.comp.attackMs} ms`}
                   onChange={(v) => updateTrackComp(track.id, { attackMs: v })}
                 />
-                <RotaryKnob
+                <RotaryKnob cap="amber"
                   label={t('trackView.controls.compRelease')}
                   why={t('trackView.controls.compReleaseWhy')}
                   value={track.comp.releaseMs}
@@ -600,7 +588,7 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
           </div>
           <div className="strip-slot__body">
             <div className="rack-knob-grid">
-              <RotaryKnob
+              <RotaryKnob cap="blue"
                 label={t('trackView.controls.reverbSend')}
                 why={t('trackView.controls.reverbSendWhy')}
                 value={track.sends.reverb}
@@ -608,7 +596,7 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
                 displayValue={`${Math.round(track.sends.reverb * 100)}%`}
                 onChange={(v) => updateTrackSends(track.id, { reverb: v })}
               />
-              <RotaryKnob
+              <RotaryKnob cap="blue"
                 label={t('trackView.controls.delaySend')}
                 why={t('trackView.controls.delaySendWhy')}
                 value={track.sends.delay}
@@ -641,10 +629,10 @@ export function TrackFxPanel({ grDb }: { grDb: number }) {
               </button>
             </div>
             {track.chainBypass && <p>Effects chain bypassed</p>}
-            <label>High pass {track.eq.hpfHz} Hz
-              <input type="range" min="20" max="400" step="5" value={track.eq.hpfHz}
-                onChange={e=>updateTrackEq(track.id,{hpfHz:+e.target.value})}/>
-            </label>
+            <div className="eq-high-pass">
+              <HighPassDial label="High pass" value={track.eq.hpfHz} onChange={hpfHz=>updateTrackEq(track.id,{hpfHz})}/>
+              High pass {track.eq.hpfHz} Hz
+            </div>
             <EqCurveGraph track={track} detailed onChangeBand={(band,gain,hz)=>{
               updateTrackEq(track.id,{[band+'GainDb']:gain,[band+'Hz']:hz});
             }}/>

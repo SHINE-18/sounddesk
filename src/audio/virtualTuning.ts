@@ -1,3 +1,4 @@
+import { targetLevel, type RoomTarget } from './roomTarget.ts';
 ﻿import { filterMagnitude, type EqFilter, type Trace } from './systemAnalysis.ts';
 
 export const venues = {
@@ -13,7 +14,7 @@ export type Setup = typeof initialSetup;
 
 // Simplified horizontal slice. One rear-wall image source, plus a broad
 // speaker resonance. The two crossover branches share a common phase.
-export function virtualResponse(s:Setup,eq:EqFilter) {
+export function virtualResponse(s:Setup,eq:EqFilter,profile:RoomTarget=0) {
   const room=venues[s.venue];
   const depth=room.depth*s.micY/100;
   const path=(x:number,reflected=false)=>Math.hypot((s.micX-x)*room.width/100,
@@ -38,8 +39,8 @@ export function virtualResponse(s:Setup,eq:EqFilter) {
   }
   const points=Array.from({length:481},(_,i)=>({hz:20*1000**(i/480),phase:0,db:0}));
   const original:Trace={name:'Original',points:points.map(p=>({...p,db:at(p.hz,initialSetup)}))};
-  const target:Trace={name:'Target',points};
+  const target:Trace={name:'Target',points:points.map(p=>({...p,db:targetLevel(p.hz,profile)}))};
   const predicted:Trace={name:'Predicted',points:points.map(p=>({...p,db:at(p.hz,s)+filterMagnitude(p.hz,eq,48000)}))};
-  const error=(t:Trace)=>Math.sqrt(t.points.reduce((a,p)=>a+p.db**2,0)/points.length);
+  const error=(t:Trace)=>Math.sqrt(t.points.reduce((a,p,i)=>a+(p.db-target.points[i].db)**2,0)/points.length);
   return {original,target,predicted,offset,main,sub,before:error(original),after:error(predicted)};
 }

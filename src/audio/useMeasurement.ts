@@ -112,7 +112,7 @@ export function useMeasurement() {
         setWarning('This input reports automatic processing. Use a raw interface input for calibration.');
       void navigator.mediaDevices.enumerateDevices().then(list => setDevices(list.filter(d => d.kind === 'audioinput'))).catch(() => {});
       track.onended = () => { stop(); setWarning('The audio input disconnected. The show log was saved.'); };
-      track.onmute = () => setWarning('Input muted. Check the device and verify coverage in the show report.');
+      track.onmute = () => { latest.current=null; setWarning('Input muted. Check the device and verify coverage in the show report.'); };
       let candidate = 0, held = 0, lastSaved = 0;
       node.port.onmessage = ({ data }) => {
         if (version.current !== ticket) return;
@@ -167,7 +167,7 @@ export function useMeasurement() {
       pending.current = { resolve, reject, timer }; active.node.port.postMessage('capture');
     });
   }
-  return { status, start, stop, warning, devices, input: input.current, bins, offset, meter, ring, calibrate, capture, beginShow, endShow, shows, recording };
+  return { status, start, stop, warning, devices, input: input.current, bins, offset, meter, inputPeak: latest.current?.peaks[2], ring, calibrate, capture, beginShow, endShow, shows, recording };
 }
 export type Measurement = ReturnType<typeof useMeasurement>;
 

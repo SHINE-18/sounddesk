@@ -1,3 +1,4 @@
+import type { RoomTarget } from '../../audio/roomTarget';
 import { ResponsePlot } from './ResponsePlot';
 import { useSearchParams } from 'react-router-dom';
 import { BandControls, flatBand, Guide, TuningLab } from './TuningLab';
@@ -47,7 +48,7 @@ export function Alignment({ desk, active }: { desk: Measurement; active:boolean 
   const [traces, setTraces] = useState<Record<Way, Trace | null>>({ Sub:null, Main:null });
   const [focus, setFocus] = useState('80'), [way, setWay] = useState<Way>('Main');
   const [chosen, setChosen] = useState<number[]>([]), [busy, setBusy] = useState(''), [error, setError] = useState('');
-  const [tilt, setTilt] = useState(0), [preview, setPreview] = useState(true);
+  const [tilt, setTilt] = useState<RoomTarget>(params.get('target')==='worship'?'worship':0), [preview, setPreview] = useState(true);
   const [rate, setRate] = useState(48000), [taps, setTaps] = useState(2049);
   const [view,setView]=useState('Magnitude');
   const [saved,setSaved]=useState(()=>({Sub:readBaseline('Sub'),Main:readBaseline('Main')}));
@@ -178,7 +179,7 @@ export function Alignment({ desk, active }: { desk: Measurement; active:boolean 
         }}>{name}</button>)}</div>
       <small>{beginner?'Simulated room':'Stereo input or imported measurements'}</small>
     </div>
-    <div hidden={!beginner}><TuningLab/></div>
+    <div hidden={!beginner}><TuningLab target={tilt} changeTarget={value=>{setTilt(value);setChosen([])}}/></div>
     <div hidden={beginner} className="lc-stack">
     <details className="lc-panel lc-pad lc-baseline"><summary>Guided tuning · Six steps</summary><Guide/></details>
     <section className="lc-panel lc-pad" id="measurement-traces">
@@ -219,11 +220,12 @@ export function Alignment({ desk, active }: { desk: Measurement; active:boolean 
       <div className="lc-panel-head"><div><h2 ref={eqHeading} tabIndex={-1}>Auto EQ</h2><p>Shape peaks toward a target. Select the cuts you want to preview and export.</p></div>{!source && <button type="button" className="lc-btn" disabled={!!busy} onClick={() => loadExample(true)}>Try EQ example</button>}</div>
       <div className="lc-actions lc-form">
         <label className="lc-field">EQ trace<select value={way} onChange={e=>{setWay(e.target.value as Way);setChosen([]);}}>{ways.map(w=><option key={w}>{w}</option>)}</select></label>
-        <label className="lc-field">Target<select value={tilt} onChange={event => {setTilt(Number(event.target.value)); setChosen([]);}}>
-          <option value="0">Flat</option><option value="-1">Gentle tilt (−1 dB/octave)</option><option value="-2">Steeper tilt (−2 dB/octave)</option>
+        <label className="lc-field">Target<select value={tilt} onChange={event => {setTilt(event.target.value==='worship'?'worship':Number(event.target.value)); setChosen([]);}}>
+          <option value="0">Flat</option><option value="worship">Collaborate Worship · Room EQ</option><option value="-1">Gentle tilt (−1 dB/octave)</option><option value="-2">Steeper tilt (−2 dB/octave)</option>
         </select></label>
         {model && <button className="lc-btn" type="button" aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? 'Hide predicted response' : 'Show predicted response'}</button>}
       </div>
+      {tilt==='worship' && <p className="lc-note">Approximate room target, aligned to this trace. Review cuts on the combined system at several seats. The bass rise is a reference, not a boost preset.</p>}
       {comparison && <><ResponsePlot traces={comparison} phase={false} label="Original response, EQ target and selected correction prediction" />
         <div className="lc-actions lc-eq-legend">
           <span>Original response</span><span>Target</span>{preview && selectedFilters.length > 0 && <span>Predicted response</span>}

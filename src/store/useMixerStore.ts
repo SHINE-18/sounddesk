@@ -14,7 +14,7 @@ export interface TrackClipState {
   offsetSec: number;
   durationSec: number;
   sourceDurationSec: number;
-  peaks: number[];
+  revision?: number;
 }
 
 export interface MixerTrackState {
@@ -66,23 +66,11 @@ export interface MixerTrackState {
   };
 }
 
-function makeDefaultPeaks(seed: number): number[] {
-  const peaks: number[] = [];
-  let s = seed;
-  for (let i = 0; i < 64; i++) {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    const v = 0.25 + ((s % 1000) / 1000) * 0.65;
-    peaks.push(Number(v.toFixed(2)));
-  }
-  return peaks;
-}
-
 function createTrackFromRole(
   id: string,
   name: string,
   role: InstrumentRole,
   color: string,
-  seed: number,
 ): MixerTrackState {
   const preset = INSTRUMENT_PRESETS[role];
   return {
@@ -100,7 +88,6 @@ function createTrackFromRole(
       offsetSec: 0,
       durationSec: 10.9,
       sourceDurationSec: 10.9,
-      peaks: makeDefaultPeaks(seed),
     },
     fxOrder: ['gate', 'eq', 'comp'],
     chainBypass: false,
@@ -119,10 +106,10 @@ function createTrackFromRole(
 const TRACK_COLORS = ['#E09F3E', '#36B37E', '#63A8D8', '#D97757', '#A78BFA', '#F472B6'];
 
 const INITIAL_TRACKS: MixerTrackState[] = [
-  createTrackFromRole('trk-vocal', 'Lead Vocal', 'vocal', TRACK_COLORS[0], 101),
-  createTrackFromRole('trk-acoustic', 'Acoustic Guitar', 'acoustic', TRACK_COLORS[1], 202),
-  createTrackFromRole('trk-kick', 'Kick Drum', 'kick', TRACK_COLORS[2], 303),
-  createTrackFromRole('trk-keys', 'Keys Pad', 'keys', TRACK_COLORS[3], 404),
+  createTrackFromRole('trk-vocal', 'Lead Vocal', 'vocal', TRACK_COLORS[0]),
+  createTrackFromRole('trk-acoustic', 'Acoustic Guitar', 'acoustic', TRACK_COLORS[1]),
+  createTrackFromRole('trk-kick', 'Kick Drum', 'kick', TRACK_COLORS[2]),
+  createTrackFromRole('trk-keys', 'Keys Pad', 'keys', TRACK_COLORS[3]),
 ];
 
 export interface MixerStoreState {
@@ -282,7 +269,7 @@ export const useMixerStore = create<MixerStoreState>((set, get) => ({
     const idx = tracks.length + 1;
     const id = `trk-${Date.now()}-${idx}`;
     const color = TRACK_COLORS[(idx - 1) % TRACK_COLORS.length];
-    const next = createTrackFromRole(id, `Track ${idx} (${role})`, role, color, idx * 97);
+    const next = createTrackFromRole(id, `Track ${idx} (${role})`, role, color);
     set({
       tracks: [...tracks, next],
       selectedTrackId: id,

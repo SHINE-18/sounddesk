@@ -27,24 +27,7 @@ function dbToGain(db: number): number {
   return Math.pow(10, db / 20);
 }
 
-export function extractWaveformPeaks(buffer: AudioBuffer, bins = 64): number[] {
-  const data = buffer.getChannelData(0);
-  const step = Math.max(1, Math.floor(data.length / bins));
-  const peaks: number[] = [];
-  for (let i = 0; i < bins; i++) {
-    const start = i * step;
-    const end = Math.min(data.length, start + step);
-    let max = 0;
-    for (let j = start; j < end; j++) {
-      const abs = Math.abs(data[j]);
-      if (abs > max) max = abs;
-    }
-    peaks.push(Number(Math.max(0.05, Math.min(1, max)).toFixed(3)));
-  }
-  return peaks;
-}
-
-export function buildSyntheticStemBuffer(ctx: AudioContext, role: InstrumentRole, durationSec = 10.9): AudioBuffer {
+export function buildSyntheticStemBuffer(ctx: BaseAudioContext, role: InstrumentRole, durationSec = 10.9): AudioBuffer {
   const sr = ctx.sampleRate;
   const len = Math.floor(sr * durationSec);
   const buf = ctx.createBuffer(2, len, sr);
@@ -375,14 +358,33 @@ class MultitrackAudioEngine {
     }
   }
 
-  public async loadTrackFile(trackId: string, file: File): Promise<{ durationSec: number; peaks: number[] }> {
+  // Share exactly the same samples between the editor and playback, even before Play.
+  public trackBuffer(id:string, role:InstrumentRole) {
+    let buffer=this.buffers.get(id);
+    if (!buffer) {
+      buffer=buildSyntheticStemBuffer(this.ctx ?? new OfflineAudioContext(1,1,44100),role);
+      this.buffers.set(id,buffer);
+    }
+    return buffer;
+  }
+
+  public monitorTrack(id:string) {
+    const source=this.nodes.get(id)?.faderGain;
+    if (!source) return;
+    const analyser=source.context.createAnalyser();
+    analyser.fftSize=8192;
+    analyser.smoothingTimeConstant=0.65;
+    source.connect(analyser);
+    return { analyser, close:()=>source.disconnect(analyser) };
+  }
+
+  public async loadTrackFile(trackId: string, file: File) {
     const ctx = await this.ensureReady();
     const bytes = await file.arrayBuffer();
     const decoded = await ctx.decodeAudioData(bytes.slice(0));
     this.buffers.set(trackId, decoded);
     return {
       durationSec: decoded.duration,
-      peaks: extractWaveformPeaks(decoded, 64),
     };
   }
 
@@ -410,11 +412,7 @@ class MultitrackAudioEngine {
     this.isPlaying = true;
 
     for (const track of tracks) {
-      let buf = this.buffers.get(track.id);
-      if (!buf) {
-        buf = buildSyntheticStemBuffer(ctx, track.role, 10.9);
-        this.buffers.set(track.id, buf);
-      }
+      const buf = this.trackBuffer(track.id,track.role);
 
       const graph = this.ensureTrackGraph(ctx, track);
       const src = ctx.createBufferSource();

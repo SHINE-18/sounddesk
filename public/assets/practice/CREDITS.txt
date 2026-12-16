@@ -1,0 +1,18 @@
+﻿SoundDesk · Upright trio
+Original four-bar arrangement, 88 BPM. Three synchronized mono tracks.
+The parts are sequenced from individual acoustic recordings, with editing,
+pitch shifting, dynamics and timing changes.
+
+Source: VS Chamber Orchestra Community Edition (CC0 1.0)
+https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e
+Recorded by Sam Gossner and Simon Dalzell. Sample editing by Elan Hickler / Soundemote.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Keys/Upright Piano/Player_dyn2_rr1_016.wav
+Keys/Upright Piano/Player_dyn2_rr1_020.wav
+Keys/Upright Piano/Player_dyn2_rr1_024.wav
+Keys/Upright Piano/Player_dyn2_rr1_028.wav
+Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v3_rr1.wav
+Percussion/Snare2-HitSN_v3_rr1_Sum.wav
+VSCO 1 Percussion/drums/bass/bdrum_muted_mf_1.wav
+VSCO 1 Percussion/drums/snare/drum1/snare1_click.wav

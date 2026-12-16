@@ -20,6 +20,7 @@ const tabs = [
 ] as const satisfies readonly { id: MeasureTool; label: string; icon: typeof Activity }[];
 function Meters({desk, onCalibrate}: {desk:Measurement; onCalibrate:()=>void}) {
   const [peaks,setPeaks]=useState(false), block=desk.meter, unit=desk.offset===null?'dBFS':'dB SPL';
+  const recent=desk.status==='live' && desk.inputPeak ? peakDb(desk.inputPeak) : null;
   const meterStatus = block?.clipped ? 'Input clipped' : block && desk.status !== 'live' ? 'Last reading' : 'Amplitude';
   return <section id="level-meter" className="lc-panel lc-meters"><div className="lc-panel-head"><div><span className="lc-kicker"><AudioLines size={13}/> {meterStatus}</span><h2>Level meter</h2></div><div className="lc-segment">{['Leq','Peak'].map((v,i)=><button key={v} aria-pressed={peaks===!!i} onClick={()=>setPeaks(!!i)}>{v}</button>)}</div></div>
     {['A','C','Z'].map((weight,i)=>{
@@ -28,6 +29,12 @@ function Meters({desk, onCalibrate}: {desk:Measurement; onCalibrate:()=>void}) {
       return <div className="lc-meter-row" key={weight}><div className="lc-meter-label"><span>L{weight}{peaks?'peak':'eq'}</span><small>{['A-weighted','C-weighted','Unweighted'][i]}</small></div><div className="lc-meter-value"><strong>{displayDb(db)}</strong><span>{unit}</span></div>
       <div className={'lc-meter-track meter-'+i}><i style={{width:`${fraction*100}%`}}/></div></div>;
     })}
+    <div className="lc-input-peak">
+      <div>Input peak <b>{recent===null?'—':recent.toFixed(1)} dBFS</b></div>
+      <div className="gain-led" aria-hidden="true"><i style={{left:(recent===null?0:Math.min(100,Math.max(0,(recent+30)*100/30)))+'%'}}/></div>
+      <small>{recent===null?'Waiting for signal':recent>=0?'Full scale reached':(-recent).toFixed(1)+' dB headroom · last ¼ s'}</small>
+      <Link to="/analog?practice=gain">Practice input gain →</Link>
+    </div>
     <button className="lc-cal-link" onClick={onCalibrate}><Crosshair size={13}/>{desk.offset===null?'Calibrate SPL':'SPL calibrated'}<ChevronRight size={13}/></button>
   </section>;
 }

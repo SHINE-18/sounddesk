@@ -33,7 +33,7 @@ export function EarGame({playing,listen}:{playing:boolean;listen:(value?:Questio
   </>;
 }
 
-export function GainDrill({playing,peak,gain,name}:{playing:boolean;peak:number;gain:number;name:string}) {
+export function GainDrill({playing,peak,gain,name,setGain}:{setGain:(n:number)=>void;playing:boolean;peak:number;gain:number;name:string}) {
   const [checked,setChecked]=useState(false);
   const [sampling,setSampling]=useState(false);
   const [max,setMax]=useState(-Infinity);
@@ -44,13 +44,40 @@ export function GainDrill({playing,peak,gain,name}:{playing:boolean;peak:number;
     const timer=window.setTimeout(()=>setSampling(false),2000);
     return ()=>clearTimeout(timer);
   },[sampling]);
-  return <>
-    <p>{name} · Set input peaks between −12 and −6 dBFS. Check two seconds of audio.</p>
-    <button disabled={!playing||sampling} onClick={()=>{setMax(peak);setChecked(true);setSampling(true);}}>
-      {sampling?'Measuring…':'Check gain'}
-    </button>
-    <strong role="status">{!playing?'Press Play loop':sampling||!checked?'':Number.isFinite(max)?max.toFixed(1)+' dBFS · '+gainResult(max):'No signal. Try again.'}</strong>
-  </>;
+  const reading=checked ? max : peak;
+  const valid=playing && Number.isFinite(reading);
+  const pct=(n:number)=>Math.min(100,Math.max(0,(30+n)*100/30));
+  const signal=playing && Number.isFinite(peak);
+  const state=!valid?'idle':reading>=0?'clip':reading>-6?'hot':reading>=-12?'good':'low';
+  return <div className="gain-lab">
+    <div className="gain-read">
+      <span>{name} · {checked?(sampling?'Measuring':'Held peak'):'Input peak'}</span>
+      <b data-state={state}>{valid?reading.toFixed(1):'—'} dBFS</b>
+    </div>
+    <div className="gain-rack">
+      <div className="gain-trim">
+        <Dial cap="white" label={name+' input trim'} value={gain} text={gain+' dB'}
+          reset={0} min={-24} max={24} step={.5} onChange={setGain}/>
+        <span>Gain {gain>0?'+':''}{gain} dB</span>
+      </div>
+      <div className="gain-scale" role="meter" aria-label="Input peak before EQ" aria-valuemin={-30}
+        aria-valuemax={0} aria-valuenow={signal?Math.min(0,Math.max(-30,peak)):-30}
+        aria-valuetext={signal?peak.toFixed(1)+' dBFS':'No signal'}>
+        <div className="gain-led"><i style={{left:(signal?pct(peak):0)+'%'}}/></div>
+        {checked && valid && <em className="peak-mark" style={{left:pct(max)+'%'}}/>}
+        {[-30,-24,-18,-12,-6,0].map(db=><span key={db} style={{left:pct(db)+'%'}}>{db}</span>)}
+        <b>Target</b>
+      </div>
+    </div>
+    <div className="gain-check">
+      <button disabled={!playing||sampling} onClick={()=>{setMax(peak);setChecked(true);setSampling(true);}}>
+        {sampling?'Measuring…':'Check gain'}
+      </button>
+      <span role="status">{!playing?'Play the loop, then turn Gain.':sampling?'Listening for the loudest peak over 2 seconds…':
+        checked?(valid?gainResult(max):'No signal. Try again.'):'Aim for peaks between −12 and −6 dBFS.'}</span>
+      {valid && <b>{reading>=0?'At or above full scale':(-reading).toFixed(1)+' dB headroom'}</b>}
+    </div>
+  </div>;
 }
 
 export function Compressor({s,change,reduction,name}:{s:Strip;change:(patch:Partial<Strip>)=>void;reduction:number;name:string}) {
@@ -72,7 +99,7 @@ export function Compressor({s,change,reduction,name}:{s:Strip;change:(patch:Part
       const [min,max]=limits[k];
       const text=s[k]+(k==='threshold'?' dB':k==='ratio'?':1':' ms');
       return <div key={k} className="an-control">
-        <Dial min={min} max={max} step={1} value={s[k]} color="#ffb56e" text={text} label={name+' '+k}
+        <Dial cap="amber" min={min} max={max} step={1} value={s[k]} color="#ffb56e" text={text} label={name+' '+k}
           onChange={v=>change({[k]:v,compress:true})}/>
         <div>{k}<output>{text}</output></div>
       </div>;
@@ -98,7 +125,7 @@ export function Snapshots({strips,recall,vocal}:{strips:Strip[];recall:(mix:Stri
     } catch {setMessage('Could not access this browser’s saved settings.');}
   }
   return <>
-    <p>Save two versions of your {vocal?'vocal':'band'} mix, then switch while playing. Only settings are saved in this browser.</p>
+    <p>Save two versions of your {vocal?'vocal':'band'} mix, then switch while playing. A/B saves settings only. Use Sessions to keep recordings.</p>
     {['A','B'].map(id=><button key={id} onClick={()=>slot(id,true)}>Save {id}</button>)}
     {['A','B'].map(id=><button key={id} onClick={()=>slot(id,false)}>Recall {id}</button>)}
     <strong role="status">{message}</strong>

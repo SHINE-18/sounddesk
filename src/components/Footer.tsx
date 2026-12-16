@@ -10,7 +10,7 @@ export function Footer() {
   return <footer className="footer">
     <div className="footer__inner">
       <Link to="/" className="footer__link">SoundDesk home</Link>
-      {next ? <Link className="footer-next" to={pages[next].to}>Next · {pages[next].label} <ArrowRight size={16}/></Link>
+      {next ? <Link className="footer-next" to={pages[next].to}>{current==='analog'?'':'Next · '}{pages[next].label} <ArrowRight size={16}/></Link>
         : <div className="footer__links">
           <Link className="footer__link" to="/signal-flow">Signal flow</Link>
           <Link className="footer__link" to="/equipment">Equipment</Link>

@@ -3,13 +3,23 @@
   flex:none; color:#28b68e; cursor:ns-resize; user-select:none; touch-action:none;
   border-radius:50%;
 }
-.sd-dial svg { width:100%; height:100%; transform:rotate(135deg); fill:none; stroke-width:3; }
-.sd-dial::before,.sd-dial>span { content:""; position:absolute; inset:13%; border-radius:50%; }
-.sd-dial::before {
-  background:linear-gradient(155deg,#5b6466,#292f32 62%,#1a2022);
-  border:2px solid #161c1e;
-  box-shadow:inset 0 1px 1px #ffffff80,inset 0 -3px 2px #0006,0 3px 4px #0006;
+.sd-dial::before,.sd-dial>span {content:"";position:absolute;border-radius:50%}
+.sd-dial>span::after {content:"";position:absolute;border-radius:2px}
+.sd-dial[data-cap="blue"] {--cap-hue:67deg}
+.sd-dial[data-cap="amber"] {--cap-hue:-78deg}
+.sd-dial[data-cap="violet"] {--cap-hue:140deg}
+.sd-dial::after {
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  mask:radial-gradient(transparent 57%,black 58%);
+  background:conic-gradient(from 135deg,#0000 90deg,#1c2024 90deg 91deg,transparent 91deg),repeating-conic-gradient(from -136deg,var(--tick,#74828a) 0 2deg,transparent 2deg 15deg);
+  clip-path:polygon(0 0,100% 0,100% 100%,88% 100%,75% 77%,25% 77%,12% 100%,0 100%);
 }
-.sd-dial>span::after { content:""; position:absolute; top:4%; left:46%; width:8%; height:42%;
-  background:#fff; border-radius:2px; box-shadow:0 0 3px #000; }
-.sd-dial:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.sd-dial:focus-visible {outline:2px solid var(--primary,#228878);outline-offset:1px}
+.sd-dial::before {
+  filter:hue-rotate(var(--cap-hue,0deg));inset:9%;border:0;background:#191c20 url(../styles/knob-eq.png) center/100% no-repeat;
+  box-shadow:3px 4px 5px #000b;
+}
+.an-gain .sd-dial::before,.sd-dial[data-cap="white"]::before {background-image:url(../styles/knob-gain.png)}
+.an-pan .sd-dial::before,.sd-dial[data-cap="red"]::before {background-image:url(../styles/knob-pan.png)}
+.sd-dial>span {inset:19% 22% 25%}
+.sd-dial>span::after {top:0;left:44%;width:12%;height:50%;background:#101316;box-shadow:none}
